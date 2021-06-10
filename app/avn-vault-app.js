@@ -30,7 +30,7 @@ async function getUserToken(_username, _password) {
 
 async function createAuthority(_authority, _password, _mnemomic) {
   const token = await getAppToken()
-  const data = {name: _authority, password: _password, policies: 'authority'}
+  let data = {name: _authority, password: _password, policies: 'authority'}
   await axios({
     method: 'post',
     url: BASE_URL + 'auth/userpass/users/' + _authority,
@@ -38,7 +38,7 @@ async function createAuthority(_authority, _password, _mnemomic) {
     headers: {'Content-Type': 'application/json', 'X-Vault-Request': true, 'X-Vault-Token': token}
   });
 
-  const data = {name: _authority, mnemomic: _mnemomic}
+  data = {name: _authority, mnemomic: _mnemomic}
   const res = await axios({
     method: 'post',
     url: BASE_URL + 'avn-vault/authority/' + _authority,
@@ -64,7 +64,7 @@ async function authoritySign(_authority, _password, _message) {
 
 async function createUser(_username, _password) {
   const token = await getAppToken()
-  const data = {name: _username, password: _password, policies: 'user'}
+  let data = {name: _username, password: _password, policies: 'user'}
   await axios({
     method: 'post',
     url: BASE_URL + 'auth/userpass/users/' + _username,
@@ -72,10 +72,11 @@ async function createUser(_username, _password) {
     headers: {'Content-Type': 'application/json', 'X-Vault-Request': true, 'X-Vault-Token': token}
   });
 
+  data = {name: _username}
   const res = await axios({
     method: 'post',
     url: BASE_URL + 'avn-vault/accounts/' + _username,
-    data: qs.stringify({name: _username}),
+    data: qs.stringify(data),
     headers: {'Content-Type': 'application/json', 'X-Vault-Request': true, 'X-Vault-Token': token}
   });
 

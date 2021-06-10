@@ -6,6 +6,7 @@ sleep 3
 clear
 export VAULT_ADDR='http://127.0.0.1:8200'
 vault login root
+vault secrets enable -path=avn-vault avn-vault
 vault policy write app ./policies/app.hcl
 vault policy write authority ./policies/authority.hcl
 vault policy write user ./policies/user.hcl
@@ -13,5 +14,4 @@ vault auth enable approle
 vault write auth/approle/role/avn-vault-app token_policies="app"
 role_id=$(vault read auth/approle/role/avn-vault-app/role-id -format=json | jq -r '.data.role_id')
 secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=json | jq -r '.data.secret_id')
-jq -n --arg r $role_id --arg s $secret_id '{"role_id": $r, "secret_id": $s}' > config.json
-vault secrets enable -path=avn-vault avn-vault
+jq -n --arg r $role_id --arg s $secret_id '{"role_id": $r, "secret_id": $s}' > ../app/config.json
