@@ -38,13 +38,13 @@ func accountPaths(b *PluginBackend) []*framework.Path {
 				"name": {Type: framework.TypeString},
 				"message": {
 					Type:        framework.TypeString,
-					Description: "Message to sign.",
+					Description: "Message to sign",
 				},
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{
-				logical.CreateOperation: b.pathSignMessage,
-				logical.UpdateOperation: b.pathSignMessage,
+				logical.CreateOperation: b.pathAccountsSignMessage,
+				logical.UpdateOperation: b.pathAccountsSignMessage,
 			},
 		},
 	}
@@ -129,7 +129,7 @@ func (b *PluginBackend) pathAccountsRead(ctx context.Context, req *logical.Reque
 	}, nil
 }
 
-func (b *PluginBackend) pathSignMessage(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+func (b *PluginBackend) pathAccountsSignMessage(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	message := data.Get("message").(string)
 	name := data.Get("name").(string)
 
