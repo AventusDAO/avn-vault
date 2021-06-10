@@ -7,9 +7,9 @@ async function main() {
   const message = 'test message'
 
   console.log(await app.createAuthority(authority.name, authority.pass, authority.mnemomic))
-  console.log(await app.authoritySign(authority.name, authority.pass, message))
-  console.log(await app.createUser(user.name, user.pass))
-  console.log(await app.userSign(user.name, user.pass, message))
+  // console.log(await app.authoritySign(authority.name, authority.pass, message))
+  // console.log(await app.createUser(user.name, user.pass))
+  // console.log(await app.userSign(user.name, user.pass, message))
 
   process.exit(0);
 }
