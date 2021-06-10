@@ -34,7 +34,7 @@ export VAULT_ADDR='http://127.0.0.1:8200'
 ```
 
 #### Account commands
-To create a new account (which generates its own internal key pair and returns the public key):
+To create a new account:
 ```
 vault write avn-vault/accounts/test_account name="test_account"
 ```
