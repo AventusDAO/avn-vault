@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"os"
 	"encoding/hex"
 
 	"github.com/miguelmota/go-ethereum-hdwallet"
@@ -21,7 +20,7 @@ type AuthorityJSON struct {
 func authorityPaths(b *PluginBackend) []*framework.Path {
 	return []*framework.Path{
 		{
-			Pattern: QualifiedPath("authority" + framework.GenericNameRegex("name")),
+			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name")),
 			HelpSynopsis: "Generates an authority account",
 			HelpDescription: "Generates an authority account",
 			Fields: map[string]*framework.FieldSchema{
@@ -35,7 +34,7 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 			},
 		},
 		{
-			Pattern: QualifiedPath("authority" + framework.GenericNameRegex("name") + "/sign"),
+			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
 			HelpDescription: "Sign a message",
 			Fields: map[string]*framework.FieldSchema{
@@ -94,7 +93,7 @@ func (b *PluginBackend) pathAuthorityCreate(ctx context.Context, req *logical.Re
 	name := data.Get("name").(string)
 	mnemonic := data.Get("mnemonic").(string)
 
-	if mnemonic == Empty {
+	if mnemonic == "" {
 		return nil, fmt.Errorf("requires mnemonic")
 	}
 
@@ -157,7 +156,7 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 	}
 
 	msg := []byte(message)
-	wallet, err := hdwallet.NewFromMnemonic(accountJSON.mnemonic)
+	wallet, err := hdwallet.NewFromMnemonic(accountJSON.Mnemonic)
 	if err != nil {
 		return nil, err
 	}
@@ -183,13 +182,4 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 			"signature": sigHex,
 		},
 	}, nil
-}
-
-func pathExistenceCheck(ctx context.Context, req *logical.Request, data *framework.FieldData) (bool, error) {
-	out, err := req.Storage.Get(ctx, req.Path)
-	if err != nil {
-		return false, fmt.Errorf("existence check failed: %v", err)
-	}
-
-	return out != nil, nil
 }
