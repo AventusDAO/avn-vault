@@ -21,8 +21,8 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 	return []*framework.Path{
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name")),
-			HelpSynopsis: "Generates an authority account",
-			HelpDescription: "Generates an authority account",
+			HelpSynopsis: "Add an authority account",
+			HelpDescription: "Creates an authority account, storing the passed mnemonic seed phrase and returning the Ethereum address",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 				"mnemonic": {Type: framework.TypeString},
@@ -36,13 +36,10 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
-			HelpDescription: "Sign a message",
+			HelpDescription: "Signs the passed message with the authority account, returning the message, account address, and signature",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
-				"message": {
-					Type:        framework.TypeString,
-					Description: "Message to sign",
-				},
+				"message": {Type: framework.TypeString},
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{

@@ -20,7 +20,7 @@ func accountPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("accounts/" + framework.GenericNameRegex("name")),
 			HelpSynopsis: "Generates an account",
-			HelpDescription: "Generates an account",
+			HelpDescription: "Generates a new sr25519 key pair for the named user, storing the private key and returning the public key",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 			},
@@ -33,13 +33,10 @@ func accountPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("accounts/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
-			HelpDescription: "Sign a message",
+			HelpDescription: "Signs the passed message with the private key of the user, returning the message, public key, and signature",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
-				"message": {
-					Type:        framework.TypeString,
-					Description: "Message to sign",
-				},
+				"message": {Type: framework.TypeString},
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{
