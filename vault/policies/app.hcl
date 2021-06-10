@@ -67,3 +67,8 @@ path "sys/policies/acl/*" {
 path "secret/mysql/*" {
   capabilities = [ "create", "read", "update", "delete", "list" ]
 }
+
+path "avn-vault/*"
+{
+  capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
