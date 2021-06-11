@@ -17,7 +17,7 @@ cd into either `ecdsa` or `sr25519` and create a test message to sign:
 ```
 go run sign.go "test message"
 ```
-and append the output as arguments (eg: `node verify.js` "test message" 0x04617... 0xf40a5...) to:
+and append the output as arguments (eg: `node verify.js "test message" 0x04617... 0xf40a5...`) to:
 ```
 node verify.js
 ```
