@@ -6,7 +6,6 @@ path "auth/approle/*" {
   capabilities = [ "create", "read", "update", "delete", "list" ]
 }
 
-path "avn-vault/*"
-{
+path "avn-vault/*" {
   capabilities = [ "create", "read", "update", "delete", "list" ]
 }
