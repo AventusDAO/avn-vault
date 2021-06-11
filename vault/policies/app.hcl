@@ -9,3 +9,7 @@ path "auth/approle/*" {
 path "avn-vault/*" {
   capabilities = [ "create", "read", "update", "delete", "list" ]
 }
+
+path "avn-vault/+/+/sign" {
+  capabilities = [ "deny" ]
+}
