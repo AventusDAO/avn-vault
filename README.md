@@ -28,12 +28,13 @@ Then run the vault plugin setup (builds the plugin and starts a local Vault serv
 cd vault
 sh setup.sh
 ```
-#### Vault Plugin Commands
-First set the address for the dev mode server you started:
+Lastly set the address for the dev mode server you started:
 ```
 export VAULT_ADDR='http://127.0.0.1:8200'
 ```
-To create a new account (which generates its own internal key pair and returns the public key):
+
+#### Account commands
+To create a new account:
 ```
 vault write avn-vault/accounts/test_account name="test_account"
 ```
@@ -45,4 +46,19 @@ To get the public key of an account:
 ```
 vault read avn-vault/accounts/test_account
 ```
-The returned public key and signed message should pass the verification tool
+The returned public key and signed message should pass the sr25519 verification tool
+
+#### Authority commands
+To create a new authority:
+```
+vault write avn-vault/authority/test_authority name="test_authority" mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
+```
+To sign a message from an authority:
+```
+vault write avn-vault/authority/test_authority/sign message="test message"
+```
+To get the address of an authority:
+```
+vault read avn-vault/authority/test_authority
+```
+The returned address and signed message should pass the ecdsa verification tool

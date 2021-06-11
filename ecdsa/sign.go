@@ -12,7 +12,7 @@ const DerivationPath string = "m/44'/60'/0'/0/0"
 func main() {
 	message := os.Args[1]
 	msg := []byte(message)
-	mnemonic := "tag volcano eight thank tide danger coast health above argue embrace heavy"
+	mnemonic := "vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 	wallet, _ := hdwallet.NewFromMnemonic(mnemonic)
 	path := hdwallet.MustParseDerivationPath(DerivationPath)
 	account, _ := wallet.Derive(path, true)

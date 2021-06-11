@@ -38,6 +38,7 @@ func Backend(conf *logical.BackendConfig) (*PluginBackend, error) {
 		Help: "",
 		Paths: framework.PathAppend(
 			accountPaths(&b),
+			authorityPaths(&b),
 		),
 		Secrets:     []*framework.Secret{},
 		BackendType: logical.TypeLogical,
