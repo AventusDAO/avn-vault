@@ -32,7 +32,8 @@ vault policy write user ./policies/user.hcl
 vault write auth/approle/role/avn-vault-app token_policies="app"
 role_id=$(vault read auth/approle/role/avn-vault-app/role-id -format=json | jq -r '.data.role_id')
 secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=json | jq -r '.data.secret_id')
-jq -n --arg r $role_id --arg s $secret_id '{"role_id": $r, "secret_id": $s}' > ../app/config.json
+vault_url="http://127.0.0.1:8200/v1/"
+jq -n --arg b $vault_url --arg r $role_id --arg s $secret_id '{"vault_url": $b, "role_id": $r, "secret_id": $s}' > ../app/config.json
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
