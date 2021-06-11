@@ -1,12 +1,23 @@
-### Verification Tool
+## Prerequisites
+Install node modules
 ```
 npm install
 ```
-Then cd into either `ecdsa` or `sr25519` and create a test message to sign (install Golang if required):
+Install Vault
+```
+curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
+sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+sudo apt-get update && sudo apt-get install vault
+```
+Install Golang
+
+## Verification Tool
+
+cd into either `ecdsa` or `sr25519` and create a test message to sign:
 ```
 go run sign.go "test message"
 ```
-Then append the output as arguments to:
+and append the output as arguments (eg: `node verify.js` "test message" 0x04617... 0xf40a5...) to:
 ```
 node verify.js
 ```
@@ -15,26 +26,28 @@ or (if the above fails):
 node -r esm verify.js
 ```
 
-### Vault Plugin
+## Vault Plugin
 
-Install Vault:
-```
-curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
-sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
-sudo apt-get update && sudo apt-get install vault
-```
-Then run the vault plugin setup (builds the plugin and starts a local Vault server in dev mode with the plugin included):
+First run the setup script to configure and start a local vault server:
 ```
 cd vault
 sh setup.sh
 ```
-Lastly set the address for the dev mode server you started:
+
+### Demo
+To run the demo app:
+```
+cd app
+node demo.js
+```
+
+### CLI
+Set the address for the dev mode server you started:
 ```
 export VAULT_ADDR='http://127.0.0.1:8200'
 ```
-
 #### Account commands
-To create a new account:
+To create a new AVN account with substrate sr25519 keypair:
 ```
 vault write avn-vault/accounts/test_account name="test_account"
 ```
@@ -49,7 +62,7 @@ vault read avn-vault/accounts/test_account
 The returned public key and signed message should pass the sr25519 verification tool
 
 #### Authority commands
-To create a new authority:
+To create a new authority (signing authority for Ethereum contract) using its seed phrase:
 ```
 vault write avn-vault/authority/test_authority name="test_authority" mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 ```
