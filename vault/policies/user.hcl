@@ -1,3 +1,3 @@
-path "avn-vault/accounts/{{identity.entity.aliases.auth_userpass_ff24ae8a.name}}/sign" {
+path "avn-vault/accounts/{{identity.entity.aliases.auth_userpass_e9b1bf09.name}}/sign" {
   capabilities = ["create", "update"]
 }

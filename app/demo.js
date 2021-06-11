@@ -8,11 +8,12 @@ async function main() {
 
   await app.createAuthority(authority.name, authority.pass, authority.mnemonic)
   let data = await app.authoritySign(authority.name, authority.pass, message)
-  console.log('\n"'+data.message+'"', '"'+data.address+'"', '"'+data.signature+'"\n')
-  console.log("\n%s, %s, %s", data.message, data.address, data.signature)
+  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+
   await app.createUser(user.name, user.pass)
   data = await app.userSign(user.name, user.pass, message)
-  console.log('\n"'+data.message+'"', '"'+data.publicKey+'"', '"'+data.signature+'"\n')
+  console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
+  
   process.exit(0);
 }
 
