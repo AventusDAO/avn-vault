@@ -47,7 +47,7 @@ Set the address for the dev mode server you started:
 export VAULT_ADDR='http://127.0.0.1:8200'
 ```
 #### Account commands
-To create a new account:
+To create a new AVN account with substrate sr25519 keypair:
 ```
 vault write avn-vault/accounts/test_account name="test_account"
 ```
@@ -62,7 +62,7 @@ vault read avn-vault/accounts/test_account
 The returned public key and signed message should pass the sr25519 verification tool
 
 #### Authority commands
-To create a new authority:
+To create a new authority (signing authority for Ethereum contract) using its seed phrase:
 ```
 vault write avn-vault/authority/test_authority name="test_authority" mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 ```
