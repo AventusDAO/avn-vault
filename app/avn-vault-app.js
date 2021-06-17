@@ -1,74 +1,64 @@
 const axios = require('axios')
 
-let vault_url, role_id, secret_id
-
-function init(_vault_url, _role_id, _secret_id) {
-  vault_url = _vault_url
-  role_id = _role_id
-  secret_id = _secret_id
-}
-
-async function post(_path, _data, _token) {
+async function post(_url, _path, _data, _token) {
   const tokenReq = (typeof _token === 'undefined')
   const headers = {'Content-Type': 'application/json'}
   if (!tokenReq) {
     headers['X-Vault-Request'] = 'true'
     headers['X-Vault-Token'] = _token
   }
-  const res = await axios({method: 'post', url: vault_url+_path, data: _data, headers: headers})
+  const res = await axios({method: 'post', url: _url + _path, data: _data, headers: headers})
   return (tokenReq) ? res.data.auth.client_token : res.data.data
 }
 
-async function getAppToken() {
+async function getAppToken(_url, _role_id, _secret_id) {
   const path = 'auth/approle/login'
-  const data = {role_id: role_id, secret_id: secret_id}
-  return await post(path, data)
+  const data = {role_id: _role_id, secret_id: _secret_id}
+  return await post(_url, path, data)
 }
 
-async function getUserToken(_username, _password) {
+async function getUserToken(_url, _username, _password) {
   const path = 'auth/userpass/login/'+_username
   const data = {password: _password}
-  return await post(path, data)
+  return await post(_url, path, data)
 }
 
-async function createAuthority(_authority, _password, _mnemonic) {
-  let path = 'auth/userpass/users/'+_authority
-  let data = {username: _authority, password: _password, policies: 'authority'}
-  const token = await getAppToken()
-  await post(path, data, token)
-  path = 'avn-vault/authority/'+_authority
-  data = {mnemonic: _mnemonic}
-  return await post(path, data, token)
-}
+module.exports = function(_url, _role_id, _secret_id) {
+  this.url = _url
+  this.role_id = _role_id
+  this.secret_id = _secret_id
 
-async function createUser(_username, _password) {
-  let path = 'auth/userpass/users/'+_username
-  let data = {username: _username, password: _password, policies: 'user'}
-  const token = await getAppToken()
-  await post(path, data, token)
-  path = 'avn-vault/accounts/'+_username
-  data = {name: _username}
-  return await post(path, data, token)
-}
+  this.createAuthority = async function(_authority, _password, _mnemonic) {
+    let path = 'auth/userpass/users/'+_authority
+    let data = {username: _authority, password: _password, policies: 'authority'}
+    const token = await getAppToken(this.url, this.role_id, this.secret_id)
+    await post(this.url, path, data, token)
+    path = 'avn-vault/authority/'+_authority
+    data = {mnemonic: _mnemonic}
+    return await post(this.url, path, data, token)
+  }
 
-async function authoritySign(_authority, _password, _message) {
-  const path = 'avn-vault/authority/'+_authority+'/sign'
-  const data = {message: _message}
-  const token = await getUserToken(_authority, _password)
-  return await post(path, data, token)
-}
+  this.createUser = async function(_username, _password) {
+    let path = 'auth/userpass/users/'+_username
+    let data = {username: _username, password: _password, policies: 'user'}
+    const token = await getAppToken(this.url, this.role_id, this.secret_id)
+    await post(this.url, path, data, token)
+    path = 'avn-vault/accounts/'+_username
+    data = {name: _username}
+    return await post(this.url, path, data, token)
+  }
 
-async function userSign(_username, _password, _message) {
-  const path = 'avn-vault/accounts/'+_username+'/sign'
-  const data = {name: _username, message: _message}
-  const token = await getUserToken(_username, _password)
-  return await post(path, data, token)
-}
+  this.authoritySign = async function(_authority, _password, _message) {
+    const path = 'avn-vault/authority/'+_authority+'/sign'
+    const data = {message: _message}
+    const token = await getUserToken(this.url, _authority, _password)
+    return await post(this.url, path, data, token)
+  }
 
-module.exports = {
-  init,
-  createAuthority,
-  createUser,
-  authoritySign,
-  userSign,
+  this.userSign = async function(_username, _password, _message) {
+    const path = 'avn-vault/accounts/'+_username+'/sign'
+    const data = {name: _username, message: _message}
+    const token = await getUserToken(this.url, _username, _password)
+    return await post(this.url, path, data, token)
+  }
 }
