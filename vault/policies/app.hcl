@@ -1,5 +1,5 @@
 path "auth/userpass/users/*" {
-  capabilities = [ "create", "update" ]
+  capabilities = [ "create", "update", "read" ]
 }
 
 path "auth/approle/*" {
@@ -7,7 +7,7 @@ path "auth/approle/*" {
 }
 
 path "avn-vault/*" {
-  capabilities = [ "create", "update" ]
+  capabilities = [ "create", "update", "read" ]
 }
 
 path "avn-vault/+/+/sign" {

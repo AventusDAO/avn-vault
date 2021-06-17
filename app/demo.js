@@ -8,12 +8,12 @@ async function main() {
   const user = {name : 'test_user', pass: '7654321'}
   const message = 'test message'
 
-  await vault.createAuthority(authority.name, authority.pass, authority.mnemonic)
-  let data = await vault.authoritySign(authority.name, authority.pass, message)
+  await vault.createNewAuthority(authority.name, authority.pass, authority.mnemonic)
+  let data = await vault.authoritySign(message)
   console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
 
-  await vault.createUser(user.name, user.pass)
-  data = await vault.userSign(user.name, user.pass, message)
+  await vault.createNewUser(user.name, user.pass)
+  data = await vault.userSign(message, user.name, user.pass)
   console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   process.exit(0);
