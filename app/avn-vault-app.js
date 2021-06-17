@@ -87,7 +87,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
 
     const token = await getUserToken(this.baseURL, AUTHORITY.username, AUTHORITY.password)
-    const url = this.baseURL + 'avn-vault/authority/' + AUTHORITY.username+'/sign'
+    const url = this.baseURL + 'avn-vault/authority/' + AUTHORITY.username + '/sign'
     const data = {message: _message}
 
     return await post(url, data, token)
