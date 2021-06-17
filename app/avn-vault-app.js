@@ -43,15 +43,16 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   this.baseURL = _baseURL
   const ROLE_ID = _role_id
   const SECRET_ID = _secret_id
-  let CORE_AUTHORITY = {username : '', password : ''}
+  let AUTHORITY = {username: '', password: '', set : false}
+
+  this.setAuthority = function(_username, _password) {
+    AUTHORITY.username = _username
+    AUTHORITY.password = _password
+    AUTHORITY.set = true
+  }
 
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
     const token = await getAppToken(this.baseURL, ROLE_ID, SECRET_ID)
-
-    if (CORE_AUTHORITY.username === '') {
-      CORE_AUTHORITY.username = _username
-      CORE_AUTHORITY.password = _password
-    }
 
     let url = this.baseURL + 'auth/userpass/users/' + _username
     const userExists = await get(url, token)
@@ -80,12 +81,13 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
-  this.authoritySign = async function(_message, _username, _password) {
-    const username = _username || CORE_AUTHORITY.username
-    const password = _password || CORE_AUTHORITY.password
+  this.authoritySign = async function(_message) {
+    if (!AUTHORITY.set) {
+      throw 'Vault - call setAuthority to assign an authority'
+    }
 
-    const token = await getUserToken(this.baseURL, username, password)
-    const url = this.baseURL + 'avn-vault/authority/' + username+'/sign'
+    const token = await getUserToken(this.baseURL, AUTHORITY.username, AUTHORITY.password)
+    const url = this.baseURL + 'avn-vault/authority/' + AUTHORITY.username+'/sign'
     const data = {message: _message}
 
     return await post(url, data, token)

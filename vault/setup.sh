@@ -28,12 +28,15 @@ EOF
 vault policy write app ./policies/app.hcl
 vault policy write authority ./policies/authority.hcl
 vault policy write user ./policies/user.hcl
-
 vault write auth/approle/role/avn-vault-app token_policies="app"
 role_id=$(vault read auth/approle/role/avn-vault-app/role-id -format=json | jq -r '.data.role_id')
 secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=json | jq -r '.data.secret_id')
-vault_url="http://127.0.0.1:8200/v1/"
-jq -n --arg b $vault_url --arg r $role_id --arg s $secret_id '{"vault_url": $b, "role_id": $r, "secret_id": $s}' > ../app/config.json
+url="http://127.0.0.1:8200/v1/"
+authority_username="authority"
+authority_password="authority"
+vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password
+vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
+jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password'{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
