@@ -1,5 +1,12 @@
 const axios = require('axios')
-const config = require('./config.json')
+
+let vault_url, role_id, secret_id
+
+function init(_vault_url, _role_id, _secret_id) {
+  vault_url = _vault_url
+  role_id = _role_id
+  secret_id = _secret_id
+}
 
 async function post(_path, _data, _token) {
   const tokenReq = (typeof _token === 'undefined')
@@ -8,13 +15,13 @@ async function post(_path, _data, _token) {
     headers['X-Vault-Request'] = 'true'
     headers['X-Vault-Token'] = _token
   }
-  const res = await axios({method: 'post', url: config.vault_url+_path, data: _data, headers: headers})
+  const res = await axios({method: 'post', url: vault_url+_path, data: _data, headers: headers})
   return (tokenReq) ? res.data.auth.client_token : res.data.data
 }
 
 async function getAppToken() {
   const path = 'auth/approle/login'
-  const data = {role_id: config.role_id, secret_id: config.secret_id}
+  const data = {role_id: role_id, secret_id: secret_id}
   return await post(path, data)
 }
 
@@ -59,6 +66,7 @@ async function userSign(_username, _password, _message) {
 }
 
 module.exports = {
+  init,
   createAuthority,
   createUser,
   authoritySign,
