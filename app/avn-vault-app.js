@@ -13,8 +13,15 @@ async function post(_url, _path, _data, _token) {
 
 async function get(_url, _path, _token) {
   const headers = {'Content-Type': 'application/json', 'X-Vault-Token' : _token}
-  const res = await axios({method: 'get', url: _url + _path, headers: headers})
-  return res.data.data
+  try {
+    await axios({method: 'get', url: _url + _path, headers: headers})
+    return true
+  } catch (err) {
+    if (err.response.status == 404)
+      return false
+    else
+      throw err
+  }
 }
 
 async function getAppToken(_url, _role_id, _secret_id) {
@@ -44,18 +51,20 @@ module.exports = function(_url, _role_id, _secret_id) {
     }
 
     let path = 'auth/userpass/users/'+_username
-    console.log(get(this.url, path, token))
-    let data = {username: _username, password: _password, policies: 'authority'}
-    await post(this.url, path, data, token)
-    path = 'avn-vault/authority/'+_username
-    data = {mnemonic: _mnemonic}
-    return await post(this.url, path, data, token)
+    const userExists = await get(this.url, path, token)
+    if (!userExists) {
+      let data = {username: _username, password: _password, policies: 'authority'}
+      await post(this.url, path, data, token)
+      path = 'avn-vault/authority/'+_username
+      data = {mnemonic: _mnemonic}
+      return await post(this.url, path, data, token)
+    }
   }
 
   this.createNewUser = async function(_username, _password) {
     const token = await getAppToken(this.url, ROLE_ID, SECRET_ID)
     let path = 'auth/userpass/users/'+_username
-    console.log(get(this.url, path, token))
+    console.log(await get(this.url, path, token))
     let data = {username: _username, password: _password, policies: 'user'}
     await post(this.url, path, data, token)
     path = 'avn-vault/accounts/'+_username
