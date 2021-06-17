@@ -36,7 +36,7 @@ authority_username="authority"
 authority_password="authority"
 vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password
 vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
-jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password' {"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
+jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
