@@ -1,4 +1,4 @@
-const Vault = require('./avn-vault-app')
+const Vault = require('./AvnVaultApp')
 const config = require('./config.json')
 
 async function main() {
