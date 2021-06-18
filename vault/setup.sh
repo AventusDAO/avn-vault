@@ -28,6 +28,7 @@ path "avn-vault/accounts/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" 
 }
 EOF
 
+mkdir -p ../settings
 openssl genrsa -out ../settings/private.pem 2048
 openssl rsa -in ../settings/private.pem -outform PEM -pubout -out ../settings/pubkey.pem
 vault write auth/jwt/config jwt_validation_pubkeys=@../settings/pubkey.pem
