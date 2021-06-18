@@ -32,9 +32,8 @@ async function main() {
 
   await vault.createNewUser(user.username)
   const privateKey = fs.readFileSync('../settings/private.pem')
-  const publicKey = fs.readFileSync('../settings/pubkey.pem')
-  const jwtoken = jwt.sign({ aud: config.url, username: user.username}, privateKey, { algorithm: 'RS256' });
-  data = await vault.userSign(message, user.username, jwtoken)
+  const jToken = jwt.sign({aud: config.url, username: user.username}, privateKey, { algorithm: 'RS256' });
+  data = await vault.userSign(message, user.username, jToken)
   console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   process.exit(0);
