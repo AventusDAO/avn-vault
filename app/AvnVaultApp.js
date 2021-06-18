@@ -39,6 +39,12 @@ async function getUserToken(_baseURL, _username, _password) {
   return await post(url, data)
 }
 
+async function getJwtToken(_baseURL, _username, _jwt) {
+  const url = _baseURL + 'auth/jwt/login'
+  const data = {role: _username, jwt: _jwt}
+  return await post(url, data)
+}
+
 module.exports = function(_baseURL, _role_id, _secret_id) {
   this.baseURL = _baseURL
   const ROLE_ID = _role_id
@@ -66,14 +72,14 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
-  this.createNewUser = async function(_username, _password) {
+  this.createNewUser = async function(_username) {
     const token = await getAppToken(this.baseURL, ROLE_ID, SECRET_ID)
 
-    let url = this.baseURL + 'auth/userpass/users/' + _username
+    let url = this.baseURL + 'auth/jwt/role/' + _username
     const userExists = await get(url, token)
 
     if (!userExists) {
-      let data = {username: _username, password: _password, policies: 'user'}
+      let data = {name: _username, user_claim: _username, bound_audiences: 'https://www.aventus.io/', role_type: 'jwt', policies: 'user'}
       await post(url, data, token)
       url = this.baseURL + 'avn-vault/accounts/' + _username
       data = {name: _username}
@@ -93,8 +99,8 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return await post(url, data, token)
   }
 
-  this.userSign = async function(_message, _username, _password) {
-    const token = await getUserToken(this.baseURL, _username, _password)
+  this.userSign = async function(_message, _username, _jwt) {
+    const token = await getJwtToken(this.baseURL, _username, _jwt)
     const url = this.baseURL + 'avn-vault/accounts/' + _username + '/sign'
     const data = {name: _username, message: _message}
 
