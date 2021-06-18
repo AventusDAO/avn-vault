@@ -1,19 +1,37 @@
-const app = require('./avn-vault-app');
+const Vault = require('./AvnVaultApp')
+const config = require('./config.json')
 
 async function main() {
+  const vault = new Vault(config.url, config.role_id, config.secret_id)
+  const authority = {username : config.authority_username, password: config.authority_password}
+
   const mnemonic = 'session canyon member asset episode genius song distance frog palace auction debris'
-  const authority = {name : 'test_authority', pass: '1234567', mnemonic: mnemonic}
-  const user = {name : 'test_user', pass: '7654321'}
+  const new_authority = {username : 'new_authority', password: '1234567', mnemonic: mnemonic}
+  const user = {username : 'test_user', password: '7654321'}
   const message = 'test message'
 
-  await app.createAuthority(authority.name, authority.pass, authority.mnemonic)
-  let data = await app.authoritySign(authority.name, authority.pass, message)
+  try {
+    await vault.authoritySign(message)
+  } catch (error) {
+    console.log(error)
+  }
+
+  await vault.setAuthority(authority.username, authority.password)
+  let data = await vault.authoritySign(message)
   console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
 
-  await app.createUser(user.name, user.pass)
-  data = await app.userSign(user.name, user.pass, message)
+  await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic)
+  data = await vault.authoritySign(message)
+  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+
+  await vault.setAuthority(new_authority.username, new_authority.password)
+  data = await vault.authoritySign(message)
+  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+
+  await vault.createNewUser(user.username, user.password)
+  data = await vault.userSign(message, user.username, user.password)
   console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
-  
+
   process.exit(0);
 }
 
