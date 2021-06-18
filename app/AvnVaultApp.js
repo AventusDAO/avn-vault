@@ -8,11 +8,12 @@ async function post(_url, _data, _token) {
     headers['X-Vault-Request'] = 'true'
     headers['X-Vault-Token'] = _token
   }
+
   try {
     const res = await axios({method: 'post', url: _url, data: _data, headers: headers})
     return (tokenReq) ? res.data.auth.client_token : res.data.data
   } catch (err) {
-    throw new Error('vault error:', err.response.data)
+    throw new Error('vault - ' + err.response.data.errors.toString())
   }
 }
 
@@ -26,7 +27,7 @@ async function get(_url, _token) {
     if (err.response.status == 404)
       return false
     else
-      throw new Error('vault error:', err.response.data)
+      throw new Error('vault - ' + err.response.data.errors.toString())
   }
 }
 
@@ -82,7 +83,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     const userExists = await get(url, token)
 
     if (!userExists) {
-      let data = {name: _username, user_claim: 'username', bound_audiences: [this.baseURL], role_type: 'jwt', token_policies: ['user']}
+      let data = {name: _username, user_claim: 'username', bound_audiences: this.baseURL, role_type: 'jwt', policies: 'user'}
       await post(url, data, token)
       url = this.baseURL + 'avn-vault/accounts/' + _username
       data = {name: _username}
