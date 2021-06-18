@@ -8,9 +8,13 @@ async function post(_url, _data, _token) {
     headers['X-Vault-Request'] = 'true'
     headers['X-Vault-Token'] = _token
   }
-
+try {
   const res = await axios({method: 'post', url: _url, data: _data, headers: headers})
   return (tokenReq) ? res.data.auth.client_token : res.data.data
+} catch (e) {
+  console.log(e.response.data)
+  process.exit(0)
+}
 }
 
 async function get(_url, _token) {
@@ -79,7 +83,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     const userExists = await get(url, token)
 
     if (!userExists) {
-      let data = {name: _username, user_claim: _username, bound_audiences: 'https://www.aventus.io/', role_type: 'jwt', policies: 'user'}
+      let data = {name: _username, user_claim: 'username', bound_audiences: [this.baseURL], role_type: 'jwt', token_policies: ['user']}
       await post(url, data, token)
       url = this.baseURL + 'avn-vault/accounts/' + _username
       data = {name: _username}
@@ -101,6 +105,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
 
   this.userSign = async function(_message, _username, _jwt) {
     const token = await getJwtToken(this.baseURL, _username, _jwt)
+    console.log("HEY")
     const url = this.baseURL + 'avn-vault/accounts/' + _username + '/sign'
     const data = {name: _username, message: _message}
 

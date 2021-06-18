@@ -9,7 +9,7 @@ async function main() {
 
   const mnemonic = 'session canyon member asset episode genius song distance frog palace auction debris'
   const new_authority = {username : 'new_authority', password: '1234567', mnemonic: mnemonic}
-  const user = {username : 'test_user', password: '7654321'}
+  const user = {username : 'test_user'}
   const message = 'test message'
 
   try {
@@ -32,8 +32,9 @@ async function main() {
 
   await vault.createNewUser(user.username)
   const privateKey = fs.readFileSync('../settings/private.pem')
-  var token = jwt.sign({ aud: 'https://www.aventus.io/' }, privateKey, { algorithm: 'RS256' });
-  data = await vault.userSign(message, user.username)
+  const publicKey = fs.readFileSync('../settings/pubkey.pem')
+  const jwtoken = jwt.sign({ aud: config.url, username: user.username}, privateKey, { algorithm: 'RS256' });
+  data = await vault.userSign(message, user.username, jwtoken)
   console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   process.exit(0);
