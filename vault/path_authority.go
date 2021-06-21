@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/vault/sdk/logical"
 )
 
-const DerivationPath string = "m/44'/60'/0'/0/0" // always primary authority
+const DerivationPath string = "m/44'/60'/0'/0/0" // always primary account
 
 type AuthorityJSON struct {
 	Address string `json:"address"`
@@ -22,7 +22,7 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name")),
 			HelpSynopsis: "Add an authority",
-			HelpDescription: "Creates an authority, storing the passed mnemonic seed phrase and returning the Ethereum address",
+			HelpDescription: "Creates an authority account, storing the passed mnemonic seed phrase and returning the Ethereum address",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 				"mnemonic": {Type: framework.TypeString},
@@ -36,7 +36,7 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
-			HelpDescription: "Signs the passed message with the authority authority, returning the message, authority address, and signature",
+			HelpDescription: "Signs the passed message with the authority account, returning the message, address, and signature",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 				"message": {Type: framework.TypeString},

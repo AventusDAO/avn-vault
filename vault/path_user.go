@@ -19,7 +19,7 @@ func userPaths(b *PluginBackend) []*framework.Path {
 	return []*framework.Path{
 		{
 			Pattern: QualifiedPath("user/" + framework.GenericNameRegex("name")),
-			HelpSynopsis: "Generates a new user",
+			HelpSynopsis: "Generates a new user account",
 			HelpDescription: "Generates a new sr25519 key pair for the named user, storing the private key and returning the public key",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
