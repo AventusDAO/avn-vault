@@ -21,11 +21,11 @@ async function get(_url, _token) {
   const headers = {'Content-Type': 'application/json', 'X-Vault-Token' : _token}
 
   try {
-    const res = await axios({method: 'get', url: _url, headers: headers})
-    console.log("HERE", res)
+    await axios({method: 'get', url: _url, headers: headers})
+    return true
   } catch (err) {
     if (err.response.status == 404)
-      return ''
+      return false
     else
       throw new Error('vault - ' + err.response.data.errors.toString())
   }
@@ -64,35 +64,31 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
-    const userpassUrl = this.baseURL + 'auth/userpass/users/' + _username
-    const authorityUrl = this.baseURL + 'avn-vault/authority/' + _username
-    let authorityAddress = (await get(userpassUrl, token)).address
+    let url = this.baseURL + 'auth/userpass/users/' + _username
+    const userExists = await get(url, token)
 
-    if (authorityAddress === '') {
+    if (!userExists) {
       let data = {username: _username, password: _password, policies: 'authority'}
-      await post(userpassUrl, data, token)
+      await post(url, data, token)
+      url = this.baseURL + 'avn-vault/authority/' + _username
       data = {mnemonic: _mnemonic}
-      authorityAddress = (await post(authorityUrl, data, token)).address
+      await post(url, data, token)
     }
-
-    return authorityAddress
   }
 
   this.createNewUser = async function(_username) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
-    const jwtUrl = this.baseURL + 'auth/jwt/role/' + _username
-    const userUrl = this.baseURL + 'avn-vault/user/' + _username
-    let userPublicKey = (await get(jwtUrl, token)).publicKey
+    let url = this.baseURL + 'auth/jwt/role/' + _username
+    const userExists = await get(url, token)
 
-    if (userPublicKey === '') {
+    if (!userExists) {
       let data = {name: _username, user_claim: 'username', bound_audiences: this.baseURL, role_type: 'jwt', policies: 'user'}
-      await post(jwtUrl, data, token)
+      await post(url, data, token)
+      url = this.baseURL + 'avn-vault/user/' + _username
       data = {name: _username}
-      userPublicKey = (await post(userUrl, data, token)).publicKey
+      await post(url, data, token)
     }
-
-    return userPublicKey
   }
 
   this.authoritySign = async function(_message) {
