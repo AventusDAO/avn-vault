@@ -101,12 +101,12 @@ func (b *PluginBackend) pathAuthorityCreate(ctx context.Context, req *logical.Re
 
 	path := hdwallet.MustParseDerivationPath(DerivationPath)
 
-	authority, err := wallet.Derive(path, true)
+	account, err := wallet.Derive(path, true)
 	if err != nil {
 		return nil, err
 	}
 
-	address, err := wallet.AddressHex(authority)
+	address, err := wallet.AddressHex(account)
 	if err != nil {
 		return nil, err
 	}
@@ -160,12 +160,12 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 
 	path := hdwallet.MustParseDerivationPath(DerivationPath)
 
-	authority,err := wallet.Derive(path, true)
+	account,err := wallet.Derive(path, true)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := wallet.SignText(authority, msg)
+	signature, err := wallet.SignText(account, msg)
 	if err != nil {
 		return nil, err
 	}
