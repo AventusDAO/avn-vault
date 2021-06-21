@@ -48,18 +48,18 @@ Set the address for the dev mode server you started:
 ```
 export VAULT_ADDR='http://127.0.0.1:8200'
 ```
-#### Account commands
-To create a new AVN account with substrate sr25519 keypair:
+#### User commands
+To create a new AVN user and generate their substrate sr25519 keypair:
 ```
-vault write avn-vault/accounts/test_account name="test_account"
+vault write avn-vault/user/test_user name="test_user"
 ```
-To sign a message from the above account:
+To sign a message from the above user:
 ```
-vault write avn-vault/accounts/test_account/sign message="test message"
+vault write avn-vault/user/test_user/sign message="test message"
 ```
-To get the public key of an account:
+To get the public key for a user:
 ```
-vault read avn-vault/accounts/test_account
+vault read avn-vault/user/test_user
 ```
 The returned public key and signed message should pass the sr25519 verification tool
 

@@ -10,28 +10,28 @@ import (
 	"github.com/hashicorp/vault/sdk/logical"
 )
 
-type AccountJSON struct {
+type UserJSON struct {
 	PublicKey string `json:"publicKey"`
 	PrivateKey [32]byte `json:"privateKey"`
 }
 
-func accountPaths(b *PluginBackend) []*framework.Path {
+func userPaths(b *PluginBackend) []*framework.Path {
 	return []*framework.Path{
 		{
-			Pattern: QualifiedPath("accounts/" + framework.GenericNameRegex("name")),
-			HelpSynopsis: "Generates an account",
+			Pattern: QualifiedPath("user/" + framework.GenericNameRegex("name")),
+			HelpSynopsis: "Generates a new user",
 			HelpDescription: "Generates a new sr25519 key pair for the named user, storing the private key and returning the public key",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{
-				logical.CreateOperation: b.pathAccountsCreate,
-				logical.ReadOperation: b.pathAccountsRead,
+				logical.CreateOperation: b.pathUserCreate,
+				logical.ReadOperation: b.pathUserRead,
 			},
 		},
 		{
-			Pattern: QualifiedPath("accounts/" + framework.GenericNameRegex("name") + "/sign"),
+			Pattern: QualifiedPath("user/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
 			HelpDescription: "Signs the passed message with the private key of the user, returning the message, public key, and signature",
 			Fields: map[string]*framework.FieldSchema{
@@ -40,17 +40,17 @@ func accountPaths(b *PluginBackend) []*framework.Path {
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{
-				logical.CreateOperation: b.pathAccountsSignMessage,
-				logical.UpdateOperation: b.pathAccountsSignMessage,
+				logical.CreateOperation: b.pathUserSignMessage,
+				logical.UpdateOperation: b.pathUserSignMessage,
 			},
 		},
 	}
 }
 
-func (b *PluginBackend) updateAccount(ctx context.Context, req *logical.Request, name string, accountJSON *AccountJSON) error {
-	path := QualifiedPath(fmt.Sprintf("accounts/%s", name))
+func (b *PluginBackend) updateUser(ctx context.Context, req *logical.Request, name string, userJSON *UserJSON) error {
+	path := QualifiedPath(fmt.Sprintf("user/%s", name))
 
-	entry, err := logical.StorageEntryJSON(path, accountJSON)
+	entry, err := logical.StorageEntryJSON(path, userJSON)
 	if err != nil {
 		return err
 	}
@@ -62,8 +62,8 @@ func (b *PluginBackend) updateAccount(ctx context.Context, req *logical.Request,
 	return nil
 }
 
-func readAccount(ctx context.Context, req *logical.Request, name string) (*AccountJSON, error) {
-	path := QualifiedPath(fmt.Sprintf("accounts/%s", name))
+func readUser(ctx context.Context, req *logical.Request, name string) (*UserJSON, error) {
+	path := QualifiedPath(fmt.Sprintf("user/%s", name))
 
 	entry, err := req.Storage.Get(ctx, path)
 	if err != nil {
@@ -74,16 +74,16 @@ func readAccount(ctx context.Context, req *logical.Request, name string) (*Accou
 		return nil, nil
 	}
 
-	var accountJSON AccountJSON
-	err = entry.DecodeJSON(&accountJSON)
+	var userJSON UserJSON
+	err = entry.DecodeJSON(&userJSON)
 
 	if entry == nil {
-		return nil, fmt.Errorf("failed to deserialize account at %s", path)
+		return nil, fmt.Errorf("failed to deserialize user at %s", path)
 	}
-	return &accountJSON, nil
+	return &userJSON, nil
 }
 
-func (b *PluginBackend) pathAccountsCreate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+func (b *PluginBackend) pathUserCreate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	name := data.Get("name").(string)
 
 	priv, pub, err := schnorrkel.GenerateKeypair()
@@ -94,12 +94,12 @@ func (b *PluginBackend) pathAccountsCreate(ctx context.Context, req *logical.Req
 	pubEncoded := pub.Encode()
 	pubHex := "0x"+hex.EncodeToString(pubEncoded[:])
 
-	accountJSON := &AccountJSON{
+	userJSON := &UserJSON{
 		PublicKey: pubHex,
 		PrivateKey: priv.Encode(),
 	}
 
-	err = b.updateAccount(ctx, req, name, accountJSON)
+	err = b.updateUser(ctx, req, name, userJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -111,33 +111,33 @@ func (b *PluginBackend) pathAccountsCreate(ctx context.Context, req *logical.Req
 	}, nil
 }
 
-func (b *PluginBackend) pathAccountsRead(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+func (b *PluginBackend) pathUserRead(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	name := data.Get("name").(string)
-	accountJSON, err := readAccount(ctx, req, name)
+	userJSON, err := readUser(ctx, req, name)
 
-	if err != nil || accountJSON == nil {
-		return nil, fmt.Errorf("Error reading account")
+	if err != nil || userJSON == nil {
+		return nil, fmt.Errorf("Error reading user")
 	}
 
 	return &logical.Response{
 		Data: map[string]interface{}{
-			"publicKey": accountJSON.PublicKey,
+			"publicKey": userJSON.PublicKey,
 		},
 	}, nil
 }
 
-func (b *PluginBackend) pathAccountsSignMessage(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+func (b *PluginBackend) pathUserSignMessage(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	message := data.Get("message").(string)
 	name := data.Get("name").(string)
 
-	accountJSON, err := readAccount(ctx, req, name)
+	userJSON, err := readUser(ctx, req, name)
 	if err != nil {
 		return nil, err
 	}
 
 	msg := []byte(message)
 	var p [32]byte
-	copy(p[:], accountJSON.PrivateKey[:])
+	copy(p[:], userJSON.PrivateKey[:])
 	secretKey := &schnorrkel.SecretKey{}
 	secretKey.Decode(p)
 	signingCtx := []byte("substrate")
@@ -153,7 +153,7 @@ func (b *PluginBackend) pathAccountsSignMessage(ctx context.Context, req *logica
 	return &logical.Response{
 		Data: map[string]interface{}{
 			"message": message,
-			"publicKey": accountJSON.PublicKey,
+			"publicKey": userJSON.PublicKey,
 			"signature": sigHex,
 		},
 	}, nil

@@ -23,7 +23,7 @@ EOF
 jwt_accessor="$(vault auth list | awk '/^jwt/ {print $3}')"
 
 cat > ./policies/user.hcl << EOF
-path "avn-vault/accounts/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
+path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
 }
 EOF
