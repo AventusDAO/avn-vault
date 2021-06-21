@@ -21,7 +21,8 @@ async function get(_url, _token) {
   const headers = {'Content-Type': 'application/json', 'X-Vault-Token' : _token}
 
   try {
-    return await axios({method: 'get', url: _url, headers: headers})
+    const res = await axios({method: 'get', url: _url, headers: headers})
+    console.log("HERE", res)
   } catch (err) {
     if (err.response.status == 404)
       return ''
