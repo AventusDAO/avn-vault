@@ -55,7 +55,7 @@ async function main() {
   console.log('sr25519 result: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SUBSTRATE SIGNATURE WITH POLKADOT CRYPTO UTILS:')
-  console.log(sr25519Verify(data))
+  console.log(await sr25519Verify(data))
 
   process.exit(0);
 }
