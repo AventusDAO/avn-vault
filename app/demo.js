@@ -29,10 +29,10 @@ async function main() {
   let data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
 
-  console.log('\nVERIFY THE ETHEREUM SIGNATURE WITH WEB3'.cyan)
+  console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
   console.log(ecdsaVerify(data).green)
 
-  console.log('\nCREATE A NEW AUTHORITY VIA A SEED MNEMONIC'.cyan, new_authority.mnemonic.magenta)
+  console.log('\nCREATE A NEW AUTHORITY PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, , new_authority.password, new_authority.mnemonic new_authority.mnemonic.brightCyan)
   console.log(await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
   console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan, new_authority.username.magenta, new_authority.password.magenta)
@@ -46,9 +46,9 @@ async function main() {
 
   console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.magenta)
   data = await vault.userSign(message, user.username, getJwt(user.username))
-  console.log('sr25519 result: "%s" %s %s', data.message, data.publicKey, data.signature)
+  console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
-  console.log('\nVERIFY THE SUBSTRATE SIGNATURE WITH POLKADOT CRYPTO UTILS'.cyan)
+  console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
   console.log()
