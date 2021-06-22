@@ -20,19 +20,19 @@ async function main() {
 
   await vault.setAuthority(authority.username, authority.password)
   let data = await vault.authoritySign(message)
-  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+  console.log('\necdsa signature original authority: "%s" %s %s', data.message, data.address, data.signature)
 
-  await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic)
+  console.log('\nnew authority:', await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
   data = await vault.authoritySign(message)
-  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+  console.log('\necdsa signature original authority (still set): "%s" %s %s', data.message, data.address, data.signature)
 
   await vault.setAuthority(new_authority.username, new_authority.password)
   data = await vault.authoritySign(message)
-  console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
+  console.log('\necdsa signature new authority: "%s" %s %s', data.message, data.address, data.signature)
 
-  await vault.createNewUser(user.username)
+  console.log('\nnew user:', await vault.createNewUser(user.username))
   data = await vault.userSign(message, user.username, getJwt(user.username))
-  console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
+  console.log('\nsr25519 signature user: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   process.exit(0);
 }

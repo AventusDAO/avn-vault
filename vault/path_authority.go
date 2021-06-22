@@ -21,7 +21,7 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 	return []*framework.Path{
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name")),
-			HelpSynopsis: "Add an authority account",
+			HelpSynopsis: "Add an authority",
 			HelpDescription: "Creates an authority account, storing the passed mnemonic seed phrase and returning the Ethereum address",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
@@ -36,7 +36,7 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("authority/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
-			HelpDescription: "Signs the passed message with the authority account, returning the message, account address, and signature",
+			HelpDescription: "Signs the passed message with the authority account, returning the message, address, and signature",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
 				"message": {Type: framework.TypeString},
@@ -50,10 +50,10 @@ func authorityPaths(b *PluginBackend) []*framework.Path {
 	}
 }
 
-func (b *PluginBackend) updateAuthority(ctx context.Context, req *logical.Request, name string, accountJSON *AuthorityJSON) error {
+func (b *PluginBackend) updateAuthority(ctx context.Context, req *logical.Request, name string, authorityJSON *AuthorityJSON) error {
 	path := QualifiedPath(fmt.Sprintf("authority%s", name))
 
-	entry, err := logical.StorageEntryJSON(path, accountJSON)
+	entry, err := logical.StorageEntryJSON(path, authorityJSON)
 	if err != nil {
 		return err
 	}
@@ -77,13 +77,13 @@ func readAuthority(ctx context.Context, req *logical.Request, name string) (*Aut
 		return nil, nil
 	}
 
-	var accountJSON AuthorityJSON
-	err = entry.DecodeJSON(&accountJSON)
+	var authorityJSON AuthorityJSON
+	err = entry.DecodeJSON(&authorityJSON)
 
 	if entry == nil {
-		return nil, fmt.Errorf("failed to deserialize account at %s", path)
+		return nil, fmt.Errorf("failed to deserialize authority at %s", path)
 	}
-	return &accountJSON, nil
+	return &authorityJSON, nil
 }
 
 func (b *PluginBackend) pathAuthorityCreate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
@@ -111,12 +111,12 @@ func (b *PluginBackend) pathAuthorityCreate(ctx context.Context, req *logical.Re
 		return nil, err
 	}
 
-	accountJSON := &AuthorityJSON{
+	authorityJSON := &AuthorityJSON{
 		Address: address,
 		Mnemonic: mnemonic,
 	}
 
-	err = b.updateAuthority(ctx, req, name, accountJSON)
+	err = b.updateAuthority(ctx, req, name, authorityJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -130,15 +130,15 @@ func (b *PluginBackend) pathAuthorityCreate(ctx context.Context, req *logical.Re
 
 func (b *PluginBackend) pathAuthorityRead(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	name := data.Get("name").(string)
-	accountJSON, err := readAuthority(ctx, req, name)
+	authorityJSON, err := readAuthority(ctx, req, name)
 
-	if err != nil || accountJSON == nil {
-		return nil, fmt.Errorf("Error reading account")
+	if err != nil || authorityJSON == nil {
+		return nil, fmt.Errorf("Error reading authority")
 	}
 
 	return &logical.Response{
 		Data: map[string]interface{}{
-			"address": accountJSON.Address,
+			"address": authorityJSON.Address,
 		},
 	}, nil
 }
@@ -147,13 +147,13 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 	message := data.Get("message").(string)
 	name := data.Get("name").(string)
 
-	accountJSON, err := readAuthority(ctx, req, name)
+	authorityJSON, err := readAuthority(ctx, req, name)
 	if err != nil {
 		return nil, err
 	}
 
 	msg := []byte(message)
-	wallet, err := hdwallet.NewFromMnemonic(accountJSON.Mnemonic)
+	wallet, err := hdwallet.NewFromMnemonic(authorityJSON.Mnemonic)
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +175,7 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 	return &logical.Response{
 		Data: map[string]interface{}{
 			"message": message,
-			"address": accountJSON.Address,
+			"address": authorityJSON.Address,
 			"signature": sigHex,
 		},
 	}, nil
