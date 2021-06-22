@@ -8,7 +8,7 @@ const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 const authority = {username : config.authority_username, password: config.authority_password}
-const new_authority = {username : 'new_authority', password: '1234567', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
+const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
 const user = {username : 'test_user'}
 const message = 'test message'
 
