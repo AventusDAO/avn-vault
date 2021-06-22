@@ -36,15 +36,15 @@ async function main() {
   console.log(await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
   console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan, new_authority.username.magenta, new_authority.password.magenta)
-  console.log(await vault.setAuthority(new_authority.username, new_authority.password))
+  await vault.setAuthority(new_authority.username, new_authority.password)
   data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
-  console.log(ecdsaVerify(data))
+  console.log(ecdsaVerify(data).green)
 
-  console.log('\nREGISTER A NEW AVN USER BY PASSING A USERNAME - WILL GENERATE THEIR INTERNAL KEYPAIR'.cyan)
+  console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.magenta)
   console.log('new user', await vault.createNewUser(user.username))
 
-  console.log('\nUSER SIGN VIA THEIR USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.magenta)
+  console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.magenta)
   data = await vault.userSign(message, user.username, getJwt(user.username))
   console.log('sr25519 result: "%s" %s %s', data.message, data.publicKey, data.signature)
 
