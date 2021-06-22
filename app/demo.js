@@ -7,13 +7,16 @@ const colors = require('colors');
 const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
+const authority = {username : config.authority_username, password: config.authority_password}
+const new_authority = {username : 'new_authority', password: '1234567', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
+const user = {username : 'test_user'}
+const message = 'test message'
+
 async function main() {
-  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE'.cyan)
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.role_id.magenta, config.secret_id.magenta)
   const vault = new Vault(config.url, config.role_id, config.secret_id)
-  const authority = {username : config.authority_username, password: config.authority_password}
-  const new_authority = {username : 'new_authority', password: '1234567', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
-  const user = {username : 'test_user'}
-  const message = 'test message'
+  console.log(vault.baseURL)
+
 
   console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET'.cyan)
   try {
