@@ -13,7 +13,10 @@ async function post(_url, _data, _token) {
     const res = await axios({method: 'post', url: _url, data: _data, headers: headers})
     return (tokenReq) ? res.data.auth.client_token : res.data.data
   } catch (err) {
-    throw new Error('vault - ' + err.response.data.errors.toString())
+    if (err.response)
+      throw new Error('vault - ' + err.response.data.errors.toString())
+    else 
+      throw('vault - cannot connect to ' + _url)
   }
 }
 
@@ -23,10 +26,13 @@ async function get(_url, _token) {
   try {
     return (await axios({method: 'get', url: _url, headers: headers})).data.data
   } catch (err) {
-    if (err.response.status == 404)
-      return ''
-    else
-      throw new Error('vault - ' + err.response.data.errors.toString())
+    if (err.response) {
+        if (err.response.status == 404)
+        return ''
+      else
+        throw new Error('vault - ' + err.response.data.errors.toString())
+    } else
+    throw('vault - cannot connect to ' + _url)
   }
 }
 
