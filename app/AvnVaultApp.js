@@ -56,7 +56,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
 
   this.setAuthority = async function(_username, _password) {
     const url = this.baseURL + 'auth/userpass/users/' + _username
-    const res = await get(usersUrl, token)
+    const res = await get(url, token)
 
     if (res === '') {
       throw 'Vault - authority does not exist'
