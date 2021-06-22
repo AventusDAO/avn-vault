@@ -35,11 +35,11 @@ async function main() {
   console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
   console.log(ecdsaVerify(data).green)
 
-  console.log('\nCREATE A NEW AUTHORITY PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_authority.password, new_authority.mnemonic, new_authority.mnemonic.brightCyan)
+  console.log('\nCREATE A NEW AUTHORITY PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_authority.username.magenta, new_authority.password.magenta, new_authority.mnemonic.brightCyan)
   console.log(await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
-  console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan, new_authority.username.magenta, new_authority.password.magenta)
-  await vault.setAuthority(new_authority.username, new_authority.password)
+  console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan)
+  console.log(await vault.setAuthority(new_authority.username, new_authority.password))
   data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
   console.log(ecdsaVerify(data).green)
