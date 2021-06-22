@@ -15,8 +15,8 @@ async function post(_url, _data, _token) {
   } catch (err) {
     if (err.response)
       throw new Error('vault - ' + err.response.data.errors.toString())
-    else 
-      throw('vault - cannot connect to ' + _url)
+    else
+      throw new Error('vault - cannot connect to ' + _url)
   }
 }
 
@@ -32,7 +32,7 @@ async function get(_url, _token) {
       else
         throw new Error('vault - ' + err.response.data.errors.toString())
     } else
-    throw('vault - cannot connect to ' + _url)
+    throw new Error('vault - cannot connect to ' + _url)
   }
 }
 
