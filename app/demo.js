@@ -74,7 +74,7 @@ function ecdsaVerify(_data) {
 
 async function sr25519Verify(_data) {
   await crypto.cryptoWaitReady()
-  if ((await crypto.signatureVerify(data.message, data.signature, data.publicKey)).isValid)
+  if ((await crypto.signatureVerify(_data.message, _data.signature, _data.publicKey)).isValid)
     return 'Verification Passed'
   else
     return 'Verification Failed'
