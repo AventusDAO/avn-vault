@@ -7,7 +7,7 @@ const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 async function main() {
-  console.log('CREATE A NEW AVN VAULT APP INSTANCE')
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE')
   const vault = new Vault(config.url, config.role_id, config.secret_id)
   const authority = {username : config.authority_username, password: config.authority_password}
 
@@ -16,27 +16,27 @@ async function main() {
   const user = {username : 'test_user'}
   const message = 'test message'
 
-  console.log('ATTEMPTING TO SIGN PRIOR TO AN AUTHORITY BEING SET:')
+  console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET:')
   try {
     await vault.authoritySign(message)
   } catch (error) {
     console.log(error)
   }
 
-  console.log('\nSET AN EXISTING AUTHORITY VIA THEIR USERNAME AND PASSWORD')
-  await vault.setAuthority(authority.username, authority.password)
+  console.log('\nSET AN EXISTING AUTHORITY VIA THEIR USERNAME AND PASSWORD:')
+  console.log('authority:', await vault.setAuthority(authority.username, authority.password))
 
-  console.log('SIGN USING THE NOW SET AUTHORITY:')
+  console.log('\nSIGN USING THE NOW SET AUTHORITY:')
   let data = await vault.authoritySign(message)
   console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
 
-  console.log('VERIFY THE ETHEREUM SIGNATURE WITH WEB3:')
+  console.log('\nVERIFY THE ETHEREUM SIGNATURE WITH WEB3:')
   console.log(ecdsaVerify(data))
 
   console.log('\nCREATE A NEW AUTHORITY WITH A SEED MNEMONIC:')
   console.log('new authority:', await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
-  console.log('SIGN USING THE CURRENTLY SET AUTHORITY:')
+  console.log('\nSIGN USING THE CURRENTLY SET AUTHORITY:')
   data = await vault.authoritySign(message)
   console.log(ecdsaVerify(data))
   console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)

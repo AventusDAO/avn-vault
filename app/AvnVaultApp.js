@@ -54,10 +54,18 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   const SECRET_ID = _secret_id
   let AUTHORITY = {username: '', password: '', set : false}
 
-  this.setAuthority = function(_username, _password) {
-    AUTHORITY.username = _username
-    AUTHORITY.password = _password
-    AUTHORITY.set = true
+  this.setAuthority = async function(_username, _password) {
+    const url = this.baseURL + 'auth/userpass/users/' + _username
+    const res = await get(usersUrl, token)
+
+    if (res === '') {
+      throw 'Vault - authority does not exist'
+    } else {
+      AUTHORITY.username = _username
+      AUTHORITY.password = _password
+      AUTHORITY.set = true
+      return res.address
+    }
   }
 
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
