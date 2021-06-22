@@ -9,8 +9,12 @@ async function post(_url, _data, _token) {
     headers['X-Vault-Token'] = _token
   }
 
-  const res = await axios({method: 'post', url: _url, data: _data, headers: headers})
-  return (tokenReq) ? res.data.auth.client_token : res.data.data
+  try {
+    const res = await axios({method: 'post', url: _url, data: _data, headers: headers})
+    return (tokenReq) ? res.data.auth.client_token : res.data.data
+  } catch (err) {
+    throw new Error('vault - ' + err.response.data.errors.toString())
+  }
 }
 
 async function get(_url, _token) {
@@ -23,19 +27,25 @@ async function get(_url, _token) {
     if (err.response.status == 404)
       return false
     else
-      throw err
+      throw new Error('vault - ' + err.response.data.errors.toString())
   }
 }
 
-async function getAppToken(_baseURL, _role_id, _secret_id) {
+async function appLogin(_baseURL, _role_id, _secret_id) {
   const url = _baseURL + 'auth/approle/login'
   const data = {role_id: _role_id, secret_id: _secret_id}
   return await post(url, data)
 }
 
-async function getUserToken(_baseURL, _username, _password) {
+async function authorityLogin(_baseURL, _username, _password) {
   const url = _baseURL + 'auth/userpass/login/' + _username
   const data = {password: _password}
+  return await post(url, data)
+}
+
+async function userLogin(_baseURL, _username, _jwt) {
+  const url = _baseURL + 'auth/jwt/login'
+  const data = {role: _username, jwt: _jwt}
   return await post(url, data)
 }
 
@@ -52,7 +62,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   }
 
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
-    const token = await getAppToken(this.baseURL, ROLE_ID, SECRET_ID)
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
     let url = this.baseURL + 'auth/userpass/users/' + _username
     const userExists = await get(url, token)
@@ -66,14 +76,14 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
-  this.createNewUser = async function(_username, _password) {
-    const token = await getAppToken(this.baseURL, ROLE_ID, SECRET_ID)
+  this.createNewUser = async function(_username) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
-    let url = this.baseURL + 'auth/userpass/users/' + _username
+    let url = this.baseURL + 'auth/jwt/role/' + _username
     const userExists = await get(url, token)
 
     if (!userExists) {
-      let data = {username: _username, password: _password, policies: 'user'}
+      let data = {name: _username, user_claim: 'username', bound_audiences: this.baseURL, role_type: 'jwt', policies: 'user'}
       await post(url, data, token)
       url = this.baseURL + 'avn-vault/accounts/' + _username
       data = {name: _username}
@@ -86,15 +96,15 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       throw 'Vault - call setAuthority to assign an authority'
     }
 
-    const token = await getUserToken(this.baseURL, AUTHORITY.username, AUTHORITY.password)
+    const token = await authorityLogin(this.baseURL, AUTHORITY.username, AUTHORITY.password)
     const url = this.baseURL + 'avn-vault/authority/' + AUTHORITY.username + '/sign'
     const data = {message: _message}
 
     return await post(url, data, token)
   }
 
-  this.userSign = async function(_message, _username, _password) {
-    const token = await getUserToken(this.baseURL, _username, _password)
+  this.userSign = async function(_message, _username, _jwt) {
+    const token = await userLogin(this.baseURL, _username, _jwt)
     const url = this.baseURL + 'avn-vault/accounts/' + _username + '/sign'
     const data = {name: _username, message: _message}
 

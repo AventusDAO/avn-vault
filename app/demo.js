@@ -1,5 +1,7 @@
 const Vault = require('./AvnVaultApp')
-const config = require('./config.json')
+const config = require('../settings/config.json')
+const fs = require('fs')
+const jwt = require('jsonwebtoken')
 
 async function main() {
   const vault = new Vault(config.url, config.role_id, config.secret_id)
@@ -7,7 +9,7 @@ async function main() {
 
   const mnemonic = 'session canyon member asset episode genius song distance frog palace auction debris'
   const new_authority = {username : 'new_authority', password: '1234567', mnemonic: mnemonic}
-  const user = {username : 'test_user', password: '7654321'}
+  const user = {username : 'test_user'}
   const message = 'test message'
 
   try {
@@ -28,11 +30,16 @@ async function main() {
   data = await vault.authoritySign(message)
   console.log('\necdsa: "%s" %s %s', data.message, data.address, data.signature)
 
-  await vault.createNewUser(user.username, user.password)
-  data = await vault.userSign(message, user.username, user.password)
+  await vault.createNewUser(user.username)
+  data = await vault.userSign(message, user.username, getJwt(user.username))
   console.log('\nsr25519: "%s" %s %s', data.message, data.publicKey, data.signature)
 
   process.exit(0);
+}
+
+function getJwt(_username) {
+  const privateKey = fs.readFileSync('../settings/private.pem')
+  return jwt.sign({aud: config.url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
 if (require.main === module) main();

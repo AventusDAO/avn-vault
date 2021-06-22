@@ -9,6 +9,7 @@ vault login root
 
 vault secrets enable -path=avn-vault avn-vault
 vault auth enable userpass
+vault auth enable jwt
 vault auth enable approle
 
 userpass_accessor="$(vault auth list | awk '/^userpass/ {print $3}')"
@@ -19,11 +20,18 @@ path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/
 }
 EOF
 
+jwt_accessor="$(vault auth list | awk '/^jwt/ {print $3}')"
+
 cat > ./policies/user.hcl << EOF
-path "avn-vault/accounts/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
+path "avn-vault/accounts/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
 }
 EOF
+
+mkdir -p ../settings
+openssl genrsa -out ../settings/private.pem 2048
+openssl rsa -in ../settings/private.pem -outform PEM -pubout -out ../settings/pubkey.pem
+vault write auth/jwt/config jwt_validation_pubkeys=@../settings/pubkey.pem
 
 vault policy write app ./policies/app.hcl
 vault policy write authority ./policies/authority.hcl
@@ -36,7 +44,7 @@ authority_username="authority"
 authority_password="authority"
 vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password policies="authority"
 vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
-jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
+jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../settings/config.json
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
