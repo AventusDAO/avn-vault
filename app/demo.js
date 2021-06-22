@@ -3,11 +3,12 @@ const config = require('../settings/config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
+const colors = require('colors');
 const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 async function main() {
-  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE')
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE'.green)
   const vault = new Vault(config.url, config.role_id, config.secret_id)
   const authority = {username : config.authority_username, password: config.authority_password}
 
@@ -36,7 +37,7 @@ async function main() {
   console.log('\nCREATE A NEW AUTHORITY WITH A SEED MNEMONIC:')
   console.log('new authority:', await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
-  console.log('\nSIGN USING THE CURRENTLY SET AUTHORITY:')
+  console.log('\nSIGN USING THE SET AUTHORITY:')
   data = await vault.authoritySign(message)
   console.log(ecdsaVerify(data))
   console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
