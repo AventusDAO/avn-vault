@@ -13,7 +13,7 @@ const user = {username : 'test_user'}
 const message = 'test message'
 
 async function main() {
-  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.role_id.magenta, config.secret_id.magenta)
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.role_id.brightMagenta, config.secret_id.brightMagenta)
   const vault = new Vault(config.url, config.role_id, config.secret_id)
   console.log(vault.baseURL)
 
@@ -25,7 +25,7 @@ async function main() {
     console.log(error.red)
   }
 
-  console.log('\nSET AN EXISTING AUTHORITY USING THEIR USERNAME AND PASSWORD'.cyan, authority.username.magenta, authority.password.magenta)
+  console.log('\nSET AN EXISTING AUTHORITY USING THEIR USERNAME AND PASSWORD'.cyan, authority.username.brightMagenta, authority.password.brightMagenta)
   console.log(await vault.setAuthority(authority.username, authority.password))
 
   console.log('\nSIGN USING THE AUTHORITY'.cyan)
@@ -35,7 +35,7 @@ async function main() {
   console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
   console.log(ecdsaVerify(data).green)
 
-  console.log('\nCREATE A NEW AUTHORITY PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_authority.username.magenta, new_authority.password.magenta, new_authority.mnemonic.brightCyan)
+  console.log('\nCREATE A NEW AUTHORITY PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_authority.username.brightMagenta, new_authority.password.brightMagenta, new_authority.mnemonic.brightCyan)
   console.log(await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
   console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan)
@@ -44,11 +44,12 @@ async function main() {
   console.log('"%s" %s %s', data.message, data.address, data.signature)
   console.log(ecdsaVerify(data).green)
 
-  console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.magenta)
+  console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   console.log('new user', await vault.createNewUser(user.username))
 
-  console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.magenta)
-  data = await vault.userSign(message, user.username, getJwt(user.username))
+  const jwtoken = getJwt(user.username)
+  console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta, jwtoken.slice(0,50).brightCyan+'...'.brightCyan)
+  data = await vault.userSign(message, user.username, jwtoken)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
