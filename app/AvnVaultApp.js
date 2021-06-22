@@ -55,6 +55,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   let AUTHORITY = {username: '', password: '', set : false}
 
   this.setAuthority = async function(_username, _password) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const url = this.baseURL + 'auth/userpass/users/' + _username
     const res = await get(url, token)
 
