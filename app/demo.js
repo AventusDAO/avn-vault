@@ -22,31 +22,26 @@ async function main() {
     console.log(error.red)
   }
 
-  console.log('\nSET AN EXISTING AUTHORITY VIA THEIR USERNAME AND PASSWORD'.cyan, authority.username.magenta, authority.password.magenta)
-  console.log('authority', await vault.setAuthority(authority.username, authority.password))
+  console.log('\nSET AN EXISTING AUTHORITY USING THEIR USERNAME AND PASSWORD'.cyan, authority.username.magenta, authority.password.magenta)
+  console.log(await vault.setAuthority(authority.username, authority.password))
 
-  console.log('\nSIGN USING THE NOW SET AUTHORITY'.cyan)
+  console.log('\nSIGN USING THE AUTHORITY'.cyan)
   let data = await vault.authoritySign(message)
-  console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
+  console.log('"%s" %s %s', data.message, data.address, data.signature)
 
   console.log('\nVERIFY THE ETHEREUM SIGNATURE WITH WEB3'.cyan)
   console.log(ecdsaVerify(data).green)
 
-  console.log('\nCREATE A NEW AUTHORITY WITH A SEED MNEMONIC'.cyan, new_authority.mnemonic.magenta)
-  console.log('new authority', await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
+  console.log('\nCREATE A NEW AUTHORITY VIA A SEED MNEMONIC'.cyan, new_authority.mnemonic.magenta)
+  console.log(await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
-  console.log('\nSIGN USING THE SET AUTHORITY'.cyan)
+  console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan, new_authority.username.magenta, new_authority.password.magenta)
+  console.log(await vault.setAuthority(new_authority.username, new_authority.password))
   data = await vault.authoritySign(message)
-  console.log(ecdsaVerify(data).green)
-  console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
-
-  console.log('\nSET A NEW AUTHORITY AND SIGN AND VERIFY'.cyan)
-  await vault.setAuthority(new_authority.username, new_authority.password)
-  data = await vault.authoritySign(message)
-  console.log('\necdsa result: "%s" %s %s', data.message, data.address, data.signature)
+  console.log('"%s" %s %s', data.message, data.address, data.signature)
   console.log(ecdsaVerify(data))
 
-  console.log('\nREGISTER A NEW AVN USER BY PASSING A USERNAME - THIS WILL GENERATE THEIR INTERNAL KEYPAIR'.cyan)
+  console.log('\nREGISTER A NEW AVN USER BY PASSING A USERNAME - WILL GENERATE THEIR INTERNAL KEYPAIR'.cyan)
   console.log('new user', await vault.createNewUser(user.username))
 
   console.log('\nUSER SIGN VIA THEIR USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.magenta)
