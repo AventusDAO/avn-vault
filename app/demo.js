@@ -7,7 +7,7 @@ const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 async function main() {
-  console.log('\n*** CREATING NEW VAULT APP INSTANCE ***')
+  console.log('CREATE A NEW AVN VAULT APP INSTANCE')
   const vault = new Vault(config.url, config.role_id, config.secret_id)
   const authority = {username : config.authority_username, password: config.authority_password}
 
@@ -16,43 +16,45 @@ async function main() {
   const user = {username : 'test_user'}
   const message = 'test message'
 
-  console.log('\n*** ATTEMPTING TO SIGN PRIOR TO AN AUTHORITY BEING SET ***')
+  console.log('ATTEMPTING TO SIGN PRIOR TO AN AUTHORITY BEING SET:')
   try {
     await vault.authoritySign(message)
   } catch (error) {
     console.log(error)
   }
 
-  console.log('\n*** SET AN EXISTING AUTHORITY VIA THEIR USERNAME AND PASSWORD ***')
+  console.log('\nSET AN EXISTING AUTHORITY VIA THEIR USERNAME AND PASSWORD')
   await vault.setAuthority(authority.username, authority.password)
 
-  console.log('\n*** SIGN USING THE SET AUTHORITY ***')
+  console.log('SIGN USING THE NOW SET AUTHORITY:')
   let data = await vault.authoritySign(message)
   console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
 
-  console.log('\n*** VERIFY THE ETHEREUM SIGNATURE WITH WEB3 ***')
+  console.log('VERIFY THE ETHEREUM SIGNATURE WITH WEB3:')
   console.log(ecdsaVerify(data))
 
-  console.log('\n*** CREATE A NEW AUTHORITY WITH A SEED MNEMONIC ***')
+  console.log('\nCREATE A NEW AUTHORITY WITH A SEED MNEMONIC:')
   console.log('new authority:', await vault.createNewAuthority(new_authority.username, new_authority.password, new_authority.mnemonic))
 
-  console.log('\n*** SIGN USING THE CURRENTLY SET AUTHORITY ***')
+  console.log('SIGN USING THE CURRENTLY SET AUTHORITY:')
   data = await vault.authoritySign(message)
+  console.log(ecdsaVerify(data))
   console.log('ecdsa result: "%s" %s %s', data.message, data.address, data.signature)
 
-  console.log('\n*** SET A NEW AUTHORITY AND SIGN AND VERIFY ***')
+  console.log('\nSET A NEW AUTHORITY AND SIGN AND VERIFY:')
   await vault.setAuthority(new_authority.username, new_authority.password)
   data = await vault.authoritySign(message)
   console.log('\necdsa result: "%s" %s %s', data.message, data.address, data.signature)
+  console.log(ecdsaVerify(data))
 
-  console.log('\n*** REGISTER A NEW AVN USER BY PASSING A USERNAME- THIS WILL GENERATE THEIR INTERNAL KEYPAIR ***')
-  console.log('\nnew user:', await vault.createNewUser(user.username))
+  console.log('\nREGISTER A NEW AVN USER BY PASSING A USERNAME - THIS WILL GENERATE THEIR INTERNAL KEYPAIR:')
+  console.log('new user:', await vault.createNewUser(user.username))
 
-  console.log('\n*** USER SIGN VIA THEIR USERNAME AND AUTH0 JSON WEB TOKEN ***')
+  console.log('\nUSER SIGN VIA THEIR USERNAME AND AUTH0 JSON WEB TOKEN:')
   data = await vault.userSign(message, user.username, getJwt(user.username))
-  console.log('\nsr25519 result: "%s" %s %s', data.message, data.publicKey, data.signature)
+  console.log('sr25519 result: "%s" %s %s', data.message, data.publicKey, data.signature)
 
-  console.log('\n*** VERIFY THE SUBSTRATE SIGNATURE WITH POLKADOT CRYPTO UTILS ***')
+  console.log('\nVERIFY THE SUBSTRATE SIGNATURE WITH POLKADOT CRYPTO UTILS:')
   console.log(sr25519Verify(data))
 
   process.exit(0);
