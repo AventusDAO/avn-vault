@@ -96,13 +96,20 @@ curl \
 # vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password policies="authority"
 curl \
     --header "X-Vault-Token: root" \
-    --request POST \
-    --data '{"username": "$(authority_username)", "password": "$(authority_password)", "policies": "authority"}' \
-    http://127.0.0.1:8200/v1/sys/auth/userpass/users/$authority_username
+    --request PUT \
+    --data '{"type": "userpass", "username": "$(authority_username)", "password": "$(authority_password)", "policies": "authority"}' \
+    http://127.0.0.1:8200/v1/auth/userpass/users/$authority_username
 
-vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="$authority_mnemonic"
-jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
-yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
+# vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="$authority_mnemonic"
+
+curl -s \
+    --header "X-Vault-Token: root" \
+    --request POST \
+    --data '{"name": "$(authority_username)", "mnemonic": "vehicle cycle cave thumb worry charge social flash mansion clerk film height"}' \
+    http://127.0.0.1:8200/v1/avn-vault/authority/$authority_username > /dev/null
+
+# jq --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
+# yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
