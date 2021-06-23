@@ -6,10 +6,6 @@ authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 
-# Login to vault
-export VAULT_ADDR='http://127.0.0.1:8200'
-vault login root
-
 curl \
     -H "X-Vault-Token: root" \
     -X POST \
@@ -81,7 +77,13 @@ mkdir -p $settingsDir
 openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
 openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem
 
-vault write auth/jwt/config jwt_validation_pubkeys=@$settingsDir/jwt_pubkey.pem
+pubkey=$(cat $settingsDir/jwt_pubkey.pem)
+x=$( jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}' )
+curl \
+    -X PUT \
+    -H "X-Vault-Token: root" \
+    -d "${x}" \
+    $url/auth/jwt/config
 
 jwt_accessor="$(curl -H "X-Vault-Token: root" $url/sys/auth | jq -r '.["jwt/"].accessor')"
 cat > ./policies/user.hcl << EOF
