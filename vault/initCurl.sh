@@ -22,11 +22,11 @@ curl \
     http://127.0.0.1:8200/v1/sys/auth/approle
 
 # vault policy write app ./policies/app.hcl
-app_policy = $(jq -Rs '.' ./policies/app.hcl)
+app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
-    --data '{"policy": $app_policy}'
+    --data "$app_policy" \
     http://127.0.0.1:8200/v1/sys/policy/app
 
 # vault write auth/approle/role/avn-vault-app token_policies="app"
