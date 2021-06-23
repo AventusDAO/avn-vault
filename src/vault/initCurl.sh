@@ -100,14 +100,15 @@ curl \
     -d "$user_policy" \
     $url/sys/policy/user
 
-authority_data=$( jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}' )
+authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
-    -d "$authority_data" \
+    -d "$authority_user_data" \
     $url/auth/userpass/users/$authority_username
 
+authority_user_data=$(jq -n --arg n $authority_username --arg m $authority_mnemonic '{"name": $n, "mnemonic": $m}')
 curl -s \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
