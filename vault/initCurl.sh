@@ -12,7 +12,13 @@ vault login root
 
 
 # App config
-vault secrets enable -path=avn-vault avn-vault
+# vault secrets enable -path=avn-vault avn-vault
+
+curl \
+    --header "X-Vault-Token: ..." \
+    --request POST \
+    --data '{"type": "avn-vault"}' \
+    http://127.0.0.1:8200/v1/sys/mounts/avn-vault
 
 # vault auth enable approle
 curl \
@@ -38,8 +44,18 @@ curl \
     --data '{"policies": ["app"]}' \
     http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app
 
-role_id=$(vault read auth/approle/role/avn-vault-app/role-id -format=json | jq -r '.data.role_id')
-secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=json | jq -r '.data.secret_id')
+# role_id=$(vault read auth/approle/role/avn-vault-app/role-id -format=json | jq -r '.data.role_id')
+role_id=$(curl \
+    -H "X-Vault-Token: root" \
+    -X GET \
+    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/role-id | jq -r '.data.role_id')
+
+# secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=json | jq -r '.data.secret_id')
+secret_id=$(curl \
+    -H "X-Vault-Token: root" \
+    -X POST \
+    --data '{}' \
+    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/role-id | jq -r '.data.secret_id')
 
 
 # Authority config
