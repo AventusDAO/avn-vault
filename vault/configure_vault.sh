@@ -8,9 +8,10 @@ authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion c
 export VAULT_ADDR='http://127.0.0.1:8200'
 
 vault login root
-vault secrets enable -path=avn-vault avn-vault
+
 
 # App config
+vault secrets enable -path=avn-vault avn-vault
 vault auth enable approle
 vault policy write app ./policies/app.hcl
 vault write auth/approle/role/avn-vault-app token_policies="app"
@@ -48,5 +49,6 @@ vault write auth/userpass/users/$authority_username username=$authority_username
 vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="$authority_mnemonic"
 jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
 yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
+
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
