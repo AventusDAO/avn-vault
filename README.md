@@ -16,6 +16,16 @@ sudo apt update
 sudo apt install golang-go
 ```
 
+Install jq
+```
+sudo apt update
+sudo apt install jq
+```
+Install jq
+```
+sudo snap install yq
+```
+
 ## Verification Tool
 
 cd into either `ecdsa` or `sr25519` and create a test message to sign:
@@ -33,10 +43,15 @@ node -r esm verify.js
 
 ## Vault Plugin
 
-First run the setup script to configure and start a local vault server:
+From the vault directory build the plugin (if required) and start the vault server
 ```
 cd vault
-sh setup.sh
+go build -o plugin/avn-vault
+vault server -dev -dev-root-token-id=root -dev-plugin-dir=./plugin
+```
+Now in a separate terminal run the vault initialisation script:
+```
+sh init.sh
 ```
 
 ### AvnVaultApp

@@ -1,0 +1,7 @@
+{
+  "url": "http://127.0.0.1:8200/v1/",
+  "role_id": "96318394-f911-d0fc-3286-4fca92588487",
+  "secret_id": "46d421b8-bcfe-9960-5cec-2185e49c1b8f",
+  "authority_username": "authority",
+  "authority_password": "authority"
+}
