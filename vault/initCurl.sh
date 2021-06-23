@@ -66,7 +66,8 @@ curl \
     --data '{"type": "userpass"}' \
     http://127.0.0.1:8200/v1/sys/auth/userpass
 
-userpass_accessor="$(vault auth list | awk '/^userpass/ {print $3}')"
+# userpass_accessor="$(vault auth list | awk '/^userpass/ {print $3}')"
+userpass_accessor="$(curl --header "X-Vault-Token: ..." http://127.0.0.1:8200/v1/sys/auth | awk '/^userpass/ {print $3}')"
 cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -94,7 +95,8 @@ mkdir -p $settingsDir
 openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
 openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem
 vault write auth/jwt/config jwt_validation_pubkeys=@$settingsDir/jwt_pubkey.pem
-jwt_accessor="$(vault auth list | awk '/^jwt/ {print $3}')"
+# jwt_accessor="$(vault auth list | awk '/^jwt/ {print $3}')"
+jwt_accessor="$(curl --header "X-Vault-Token: ..." http://127.0.0.1:8200/v1/sys/auth | awk '/^jwt/ {print $3}')"
 cat > ./policies/user.hcl << EOF
 path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -124,8 +126,8 @@ curl -s \
     --data '{"name": "$(authority_username)", "mnemonic": "vehicle cycle cave thumb worry charge social flash mansion clerk film height"}' \
     http://127.0.0.1:8200/v1/avn-vault/authority/$authority_username > /dev/null
 
-# jq --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
-# yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
+jq --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
+yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
 
 ## we should revoke root powers after setup but this will prevent running CLI commands for now
 # vault token revoke root
