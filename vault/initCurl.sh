@@ -22,11 +22,11 @@ curl \
     http://127.0.0.1:8200/v1/sys/auth/approle
 
 # vault policy write app ./policies/app.hcl
-app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
+app_policy=$(jq -Rs '.' ./policies/app.hcl)
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
-    --data "$app_policy" \
+    --data '{"policy": $app_policy}'
     http://127.0.0.1:8200/v1/sys/policy/app
 
 # vault write auth/approle/role/avn-vault-app token_policies="app"
@@ -41,18 +41,36 @@ secret_id=$(vault write -f auth/approle/role/avn-vault-app/secret-id -format=jso
 
 
 # Authority config
-vault auth enable userpass
+# vault auth enable userpass
+curl \
+    --header "X-Vault-Token: root" \
+    --request POST \
+    --data '{"type": "userpass"}' \
+    http://127.0.0.1:8200/v1/sys/auth/userpass
+
 userpass_accessor="$(vault auth list | awk '/^userpass/ {print $3}')"
 cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
 }
 EOF
-vault policy write authority ./policies/authority.hcl
+# vault policy write authority ./policies/authority.hcl
+authority_policy=$(jq -Rs '.' ./policies/authority.hcl)
+curl \
+    --header "X-Vault-Token: root" \
+    --request PUT \
+    --data '{"policy": $authority_policy}'
+    http://127.0.0.1:8200/v1/sys/policy/authority
 
 
 ## User config
-vault auth enable jwt
+# vault auth enable jwt
+curl \
+    --header "X-Vault-Token: root" \
+    --request POST \
+    --data '{"type": "jwt"}' \
+    http://127.0.0.1:8200/v1/sys/auth/jwt
+
 mkdir -p $settingsDir
 openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
 openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem
@@ -63,7 +81,13 @@ path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
 }
 EOF
-vault policy write user ./policies/user.hcl
+# vault policy write user ./policies/user.hcl
+user_policy=$(jq -Rs '.' ./policies/user.hcl)
+curl \
+    --header "X-Vault-Token: root" \
+    --request PUT \
+    --data '{"policy": $user_policy}'
+    http://127.0.0.1:8200/v1/sys/policy/user
 
 ## Add initial authority and write configs
 vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password policies="authority"
