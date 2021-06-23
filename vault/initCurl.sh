@@ -15,7 +15,7 @@ vault login root
 # vault secrets enable -path=avn-vault avn-vault
 
 curl \
-    --header "X-Vault-Token: ..." \
+    --header "X-Vault-Token: root" \
     --request POST \
     --data '{"type": "avn-vault"}' \
     http://127.0.0.1:8200/v1/sys/mounts/avn-vault
@@ -55,7 +55,7 @@ secret_id=$(curl \
     -H "X-Vault-Token: root" \
     -X POST \
     --data '{}' \
-    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/role-id | jq -r '.data.secret_id')
+    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
 
 
 # Authority config
