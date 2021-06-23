@@ -22,11 +22,12 @@ curl \
     http://127.0.0.1:8200/v1/sys/auth/approle
 
 # vault policy write app ./policies/app.hcl
-app_policy=$(jq -Rs '.' ./policies/app.hcl)
+app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
+
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
-    --data '{"policy": $app_policy}' \
+    --data "$app_policy" \
     http://127.0.0.1:8200/v1/sys/policy/app
 
 # vault write auth/approle/role/avn-vault-app token_policies="app"
@@ -55,11 +56,11 @@ path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/
 }
 EOF
 # vault policy write authority ./policies/authority.hcl
-authority_policy=$(jq -Rs '.' ./policies/authority.hcl)
+authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
-    --data '{"policy": $authority_policy}' \
+    --data "$authority_policy" \
     http://127.0.0.1:8200/v1/sys/policy/authority
 
 
@@ -82,11 +83,11 @@ path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
 }
 EOF
 # vault policy write user ./policies/user.hcl
-user_policy=$(jq -Rs '.' ./policies/user.hcl)
+user_policy=$(jq -Rs '{ "policy": . }' ./policies/user.hcl)
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
-    --data '{"policy": $user_policy}'
+    --data "$user_policy" \
     http://127.0.0.1:8200/v1/sys/policy/user
 
 ## Add initial authority and write configs
