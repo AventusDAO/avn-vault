@@ -7,12 +7,12 @@ services:
     tty: true
     cap_add:
         - IPC_LOCK
-    # volumes:
-    #     - ./vault/plugin/avn-vault:/vault/plugin/avn-vault:ro
+    volumes:
+         - ./src/vault/plugin:/vault/plugin
     environment:
         VAULT_ADDR: "http://0.0.0.0:8200"
         VAULT_DEV_ROOT_TOKEN_ID: "root"
-    #entrypoint: vault server -dev -dev-plugin-dir=/vault/plugin/ -dev-listen-address="0.0.0.0:8200" -log-level=trace
+    entrypoint: vault server -dev -dev-plugin-dir=/vault/plugin/ -dev-listen-address="0.0.0.0:8200" -log-level=trace
     ports:
         - 8200:8200
     networks:
@@ -23,39 +23,16 @@ services:
     environment:
         VAULT_ADDR: http://vault-dev:8200
         VAULT_TOKEN: "root"
-    restart: "no"
-    # volumes:
-    #     - ./docker/init-dev.sh:/init.sh
+    restart: "on-failure"
+    volumes:
+      - ./docker/init-dev.sh:/init.sh
+      - ./src/settings:/settings
     depends_on:
         - vault-dev
-    command: sh /init.sh
+    command: "sh init.sh"
     networks:
         - vault
 
 networks:
   vault:
     driver: bridge
-
-# version: "3.2"
-
-# volumes:
-#   nft-controller-data:
-
-# services:
-#   nft-controller:
-#     image: avn-nft-backend
-#     build: ./src
-#     hostname: src
-#     # WARNING: container runs as non-root user, therefore all log files (app.log, app.log.DATE.gz)
-#     # must be writable by ANY user on local machine. This becomes especially important if this app
-#     # is sometimes run without Docker.
-#     volumes:
-#       - ./log/nft-controller/:/home/www/log/
-#         # App has no data and needs no volumes. But this mapping lets find out the size
-#         # of the disk where Docker volumes reside (which may be a separate large disk).
-#       - nft-controller-data:/data
-#     environment:
-#       - NODE_ENV=docker
-#     depends_on:
-#       - mongo-replica-initiator
-#     restart: always

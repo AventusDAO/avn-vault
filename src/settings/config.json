@@ -1,0 +1,7 @@
+{
+  "url": "http://127.0.0.1:8200/v1/",
+  "role_id": "role_id",
+  "secret_id": "secret_id",
+  "authority_username": "test_authority",
+  "authority_password": "1234567"
+}
