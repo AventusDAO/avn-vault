@@ -21,14 +21,15 @@ curl \
     --data '{"type": "approle"}' \
     http://127.0.0.1:8200/v1/sys/auth/approle
 
+
 # vault policy write app ./policies/app.hcl
 app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
-
 curl \
     --header "X-Vault-Token: root" \
     --request PUT \
     --data "$app_policy" \
     http://127.0.0.1:8200/v1/sys/policy/app
+
 
 # vault write auth/approle/role/avn-vault-app token_policies="app"
 curl \
@@ -55,6 +56,7 @@ path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/
   capabilities = ["create", "update"]
 }
 EOF
+
 # vault policy write authority ./policies/authority.hcl
 authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
 curl \
@@ -91,7 +93,13 @@ curl \
     http://127.0.0.1:8200/v1/sys/policy/user
 
 ## Add initial authority and write configs
-vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password policies="authority"
+# vault write auth/userpass/users/$authority_username username=$authority_username password=$authority_password policies="authority"
+curl \
+    --header "X-Vault-Token: root" \
+    --request POST \
+    --data '{"username": "$(authority_username)", "password": "$(authority_password)", "policies": "authority"}' \
+    http://127.0.0.1:8200/v1/sys/auth/userpass/users/$authority_username
+
 vault write avn-vault/authority/$authority_username name=$authority_username mnemonic="$authority_mnemonic"
 jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
 yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
