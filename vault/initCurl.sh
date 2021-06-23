@@ -5,7 +5,7 @@ url="http://127.0.0.1:8200/v1/"
 authority_username="test_authority"
 authority_password="1234567"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
-root_token="root"
+
 # Login to vault
 export VAULT_ADDR='http://127.0.0.1:8200'
 vault login root
@@ -16,16 +16,16 @@ vault secrets enable -path=avn-vault avn-vault
 
 # vault auth enable approle
 curl \
-    --header "X-Vault-Token: $root_token" \
+    --header "X-Vault-Token: root" \
     --request POST \
     --data '{"type": "approle"}' \
-    http://127.0.0.1:8200/sys/auth/approle
+    http://127.0.0.1:8200/v1/sys/auth/approle
 
 vault policy write app ./policies/app.hcl
 
 # vault write auth/approle/role/avn-vault-app token_policies="app"
 curl \
-    --header "X-Vault-Token: $VAULT_TOKEN" \
+    --header "X-Vault-Token: root" \
     --request POST \
     --data '{"policies": ["app"]}' \
     http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app
