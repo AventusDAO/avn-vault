@@ -11,30 +11,30 @@ export VAULT_ADDR='http://127.0.0.1:8200'
 vault login root
 
 curl \
-    --header "X-Vault-Token: root" \
-    --request POST \
-    --data '{"type": "avn-vault"}' \
+    -H "X-Vault-Token: root" \
+    -X POST \
+    -d '{"type": "avn-vault"}' \
     http://127.0.0.1:8200/v1/sys/mounts/avn-vault
 
 curl \
-    --header "X-Vault-Token: root" \
-    --request POST \
-    --data '{"type": "approle"}' \
+    -H "X-Vault-Token: root" \
+    -X POST \
+    -d '{"type": "approle"}' \
     http://127.0.0.1:8200/v1/sys/auth/approle
 
 app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data "$app_policy" \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$app_policy" \
     http://127.0.0.1:8200/v1/sys/policy/app
 
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data '{"policies": ["app"]}' \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d '{"policies": ["app"]}' \
     http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app
 
 role_id=$(curl \
@@ -45,17 +45,17 @@ role_id=$(curl \
 secret_id=$(curl \
     -H "X-Vault-Token: root" \
     -X POST \
-    --data '{}' \
+    -d '{}' \
     http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
 
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data '{"type": "userpass"}' \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d '{"type": "userpass"}' \
     http://127.0.0.1:8200/v1/sys/auth/userpass
 
-userpass_accessor="$(curl --header "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["userpass/"].accessor')"
+userpass_accessor="$(curl -H "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["userpass/"].accessor')"
 cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -64,17 +64,17 @@ EOF
 
 authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data "$authority_policy" \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$authority_policy" \
     http://127.0.0.1:8200/v1/sys/policy/authority
 
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data '{"type": "jwt"}' \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d '{"type": "jwt"}' \
     http://127.0.0.1:8200/v1/sys/auth/jwt
 
 mkdir -p $settingsDir
@@ -83,7 +83,7 @@ openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settings
 
 vault write auth/jwt/config jwt_validation_pubkeys=@$settingsDir/jwt_pubkey.pem
 
-jwt_accessor="$(curl --header "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["jwt/"].accessor')"
+jwt_accessor="$(curl -H "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["jwt/"].accessor')"
 cat > ./policies/user.hcl << EOF
 path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -92,24 +92,24 @@ EOF
 
 user_policy=$(jq -Rs '{ "policy": . }' ./policies/user.hcl)
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data "$user_policy" \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$user_policy" \
     http://127.0.0.1:8200/v1/sys/policy/user
 
 curl \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data '{"type": "userpass", "username": "${authority_username}", "password": "password", "policies": "authority"}' \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d '{"type": "userpass", "username": "${authority_username}", "password": "password", "policies": "authority"}' \
     http://127.0.0.1:8200/v1/auth/userpass/users/$authority_username
 
 curl -s \
-    --header "X-Vault-Token: root" \
-    --header "Content-type: application/json" \
-    --request POST \
-    --data '{"name": "${authority_username}", "mnemonic": "vehicle cycle cave thumb worry charge social flash mansion clerk film height"}' \
+    -H "X-Vault-Token: root" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d '{"name": "${authority_username}", "mnemonic": "vehicle cycle cave thumb worry charge social flash mansion clerk film height"}' \
     http://127.0.0.1:8200/v1/avn-vault/authority/$authority_username > /dev/null
 
 jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
