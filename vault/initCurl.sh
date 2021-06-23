@@ -78,11 +78,11 @@ openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
 openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem
 
 pubkey=$(cat $settingsDir/jwt_pubkey.pem)
-x=$( jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}' )
+jwt_pubkey=$( jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}' )
 curl \
     -X PUT \
     -H "X-Vault-Token: root" \
-    -d "${x}" \
+    -d "${jwt_pubkey}" \
     $url/auth/jwt/config
 
 jwt_accessor="$(curl -H "X-Vault-Token: root" $url/sys/auth | jq -r '.["jwt/"].accessor')"
@@ -100,11 +100,12 @@ curl \
     -d "$user_policy" \
     $url/sys/policy/user
 
+authority_data=$( jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}' )
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
-    -d '{"type": "userpass", "username": "${authority_username}", "password": "password", "policies": "authority"}' \
+    -d "$authority_data" \
     $url/auth/userpass/users/$authority_username
 
 curl -s \
