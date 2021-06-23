@@ -1,7 +1,7 @@
 #!/bin/bash
 
 settingsDir="./settings"
-url="http://127.0.0.1:8200/v1/"
+url="http://127.0.0.1:8200/v1"
 authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
@@ -14,13 +14,13 @@ curl \
     -H "X-Vault-Token: root" \
     -X POST \
     -d '{"type": "avn-vault"}' \
-    http://127.0.0.1:8200/v1/sys/mounts/avn-vault
+    $url/sys/mounts/avn-vault
 
 curl \
     -H "X-Vault-Token: root" \
     -X POST \
     -d '{"type": "approle"}' \
-    http://127.0.0.1:8200/v1/sys/auth/approle
+    $url/sys/auth/approle
 
 app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
 curl \
@@ -28,34 +28,34 @@ curl \
     -H "Content-type: application/json" \
     -X POST \
     -d "$app_policy" \
-    http://127.0.0.1:8200/v1/sys/policy/app
+    $url/sys/policy/app
 
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
     -d '{"policies": ["app"]}' \
-    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app
+    $url/auth/approle/role/avn-vault-app
 
 role_id=$(curl \
     -H "X-Vault-Token: root" \
     -X GET \
-    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/role-id | jq -r '.data.role_id')
+    $url/auth/approle/role/avn-vault-app/role-id | jq -r '.data.role_id')
 
 secret_id=$(curl \
     -H "X-Vault-Token: root" \
     -X POST \
     -d '{}' \
-    http://127.0.0.1:8200/v1/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
+    $url/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
 
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
     -d '{"type": "userpass"}' \
-    http://127.0.0.1:8200/v1/sys/auth/userpass
+    $url/sys/auth/userpass
 
-userpass_accessor="$(curl -H "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["userpass/"].accessor')"
+userpass_accessor="$(curl -H "X-Vault-Token: root" $url/sys/auth | jq -r '.["userpass/"].accessor')"
 cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -68,14 +68,14 @@ curl \
     -H "Content-type: application/json" \
     -X POST \
     -d "$authority_policy" \
-    http://127.0.0.1:8200/v1/sys/policy/authority
+    $url/sys/policy/authority
 
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
     -d '{"type": "jwt"}' \
-    http://127.0.0.1:8200/v1/sys/auth/jwt
+    $url/sys/auth/jwt
 
 mkdir -p $settingsDir
 openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
@@ -83,7 +83,7 @@ openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settings
 
 vault write auth/jwt/config jwt_validation_pubkeys=@$settingsDir/jwt_pubkey.pem
 
-jwt_accessor="$(curl -H "X-Vault-Token: root" http://127.0.0.1:8200/v1/sys/auth | jq -r '.["jwt/"].accessor')"
+jwt_accessor="$(curl -H "X-Vault-Token: root" $url/sys/auth | jq -r '.["jwt/"].accessor')"
 cat > ./policies/user.hcl << EOF
 path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -96,23 +96,23 @@ curl \
     -H "Content-type: application/json" \
     -X POST \
     -d "$user_policy" \
-    http://127.0.0.1:8200/v1/sys/policy/user
+    $url/sys/policy/user
 
 curl \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
     -d '{"type": "userpass", "username": "${authority_username}", "password": "password", "policies": "authority"}' \
-    http://127.0.0.1:8200/v1/auth/userpass/users/$authority_username
+    $url/auth/userpass/users/$authority_username
 
 curl -s \
     -H "X-Vault-Token: root" \
     -H "Content-type: application/json" \
     -X POST \
     -d '{"name": "${authority_username}", "mnemonic": "vehicle cycle cave thumb worry charge social flash mansion clerk film height"}' \
-    http://127.0.0.1:8200/v1/avn-vault/authority/$authority_username > /dev/null
+    $url/avn-vault/authority/$authority_username > /dev/null
 
-jq -n --arg u $url --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
+jq -n --arg u $url/ --arg r $role_id --arg s $secret_id --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
 yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
 
 ## we should revoke root powers after setup
