@@ -5,8 +5,9 @@ url="http://127.0.0.1:8200/v1/"
 authority_username="test_authority"
 authority_password="1234567"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
-export VAULT_ADDR='http://127.0.0.1:8200'
 
+# Login to vault
+export VAULT_ADDR='http://127.0.0.1:8200'
 vault login root
 
 
