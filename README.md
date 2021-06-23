@@ -15,6 +15,15 @@ sudo add-apt-repository ppa:longsleep/golang-backports
 sudo apt update
 sudo apt install golang-go
 ```
+Install jq
+```
+sudo apt update
+sudo apt install jq
+```
+Install jq
+```
+sudo snap install yq
+```
 
 Install jq
 ```
