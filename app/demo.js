@@ -1,5 +1,5 @@
 const Vault = require('./AvnVaultApp')
-const config = require('../settings/config.json')
+const config = require('../vault/settings/config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
@@ -60,7 +60,7 @@ async function main() {
 }
 
 function getJwt(_username) {
-  const privateKey = fs.readFileSync('../settings/private.pem')
+  const privateKey = fs.readFileSync('../vault/settings/jwt_privkey.pem')
   return jwt.sign({aud: config.url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
