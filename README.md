@@ -48,9 +48,9 @@ cd vault
 go build -o plugin/avn-vault
 vault server -dev -dev-root-token-id=root -dev-plugin-dir=./plugin
 ```
-Now in a separate terminal run the vault configuration script:
+Now in a separate terminal run the vault initialisation script:
 ```
-sh configure_vault.sh
+sh init.sh
 ```
 
 ### AvnVaultApp
