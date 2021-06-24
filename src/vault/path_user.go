@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 	"encoding/hex"
 
 	schnorrkel "github.com/ChainSafe/go-schnorrkel"
@@ -135,7 +136,10 @@ func (b *PluginBackend) pathUserSignMessage(ctx context.Context, req *logical.Re
 		return nil, err
 	}
 
-	msg := []byte(message)
+	msg, err := hex.DecodeString(strings.TrimPrefix(message, "0x"))
+	if err != nil {
+		return nil, err
+	}
 	var p [32]byte
 	copy(p[:], userJSON.PrivateKey[:])
 	secretKey := &schnorrkel.SecretKey{}

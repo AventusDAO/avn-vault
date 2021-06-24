@@ -1,20 +1,20 @@
 const Vault = require('./AvnVaultApp')
-const config = require('../settings/config.json')
+const config = require('../vault/settings/config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
-const colors = require('colors');
+const colors = require('colors')
 const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 const authority = {username : config.authority_username, password: config.authority_password}
 const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
 const user = {username : 'test_user'}
-const message = 'test message'
+const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
 async function main() {
-  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.role_id.brightMagenta, config.secret_id.brightMagenta)
-  const vault = new Vault(config.url, config.role_id, config.secret_id)
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
+  const vault = new Vault(config.vault_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
 
 
@@ -60,8 +60,8 @@ async function main() {
 }
 
 function getJwt(_username) {
-  const privateKey = fs.readFileSync('../settings/private.pem')
-  return jwt.sign({aud: config.url, username: _username}, privateKey, {algorithm: 'RS256'});
+  const privateKey = fs.readFileSync('../vault/settings/jwt_privkey.pem')
+  return jwt.sign({aud: config.vault_url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
 function ecdsaVerify(_data) {

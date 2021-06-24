@@ -4,6 +4,7 @@ go 1.16
 
 require (
 	github.com/ChainSafe/go-schnorrkel v0.0.0-20210527232834-58622d036665 // indirect
+	github.com/ethereum/go-ethereum v1.10.1 // indirect
 	github.com/hashicorp/go-immutable-radix v1.1.0 // indirect
 	github.com/hashicorp/go-plugin v1.0.1 // indirect
 	github.com/hashicorp/vault/api v1.1.0 // indirect

@@ -3,13 +3,14 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 	"encoding/hex"
 	schnorrkel "github.com/ChainSafe/go-schnorrkel"
 )
 
 func main() {
 	message := os.Args[1]
-	msg := []byte(message)
+	msg, _ := hex.DecodeString(strings.TrimPrefix(message, "0x"))
 	signingCtx :=  []byte("substrate")
 	signingTranscript := schnorrkel.NewSigningContext(signingCtx, msg)
 

@@ -2,8 +2,8 @@
 
 **/package-lock.json
 
-app/config.json
+src/vault/settings
 
-vault/plugin/avn-vault
+src/vault/policies/authority.hcl
 
-settings
+src/vault/policies/user.hcl
