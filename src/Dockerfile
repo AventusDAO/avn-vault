@@ -6,7 +6,7 @@ RUN apk add --no-cache \
     curl \
     openssl
 
-COPY vault/plugin/avn-vault /vault/plugins/avn-vault
+COPY vault/plugins/avn-vault /vault/plugins/avn-vault
 
 COPY vault/policies/app.hcl /vault/policies/app.hcl
 

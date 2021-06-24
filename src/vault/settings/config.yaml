@@ -1,5 +1,0 @@
-vault_url: http://127.0.0.1:8200/v1
-app_role_id: 8ea75ce0-4f29-a138-9b09-01ef0a2fe53b
-app_secret_id: fb990e2d-345f-3a44-5e88-910c0d24e6b7
-authority_username: test_authority
-authority_password: password
