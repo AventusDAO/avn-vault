@@ -13,8 +13,8 @@ const user = {username : 'test_user'}
 const message = 'test message'
 
 async function main() {
-  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.role_id.brightMagenta, config.secret_id.brightMagenta)
-  const vault = new Vault(config.url, config.role_id, config.secret_id)
+  console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
+  const vault = new Vault(config.vault_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
 
 
@@ -61,7 +61,7 @@ async function main() {
 
 function getJwt(_username) {
   const privateKey = fs.readFileSync('../vault/settings/jwt_privkey.pem')
-  return jwt.sign({aud: config.url, username: _username}, privateKey, {algorithm: 'RS256'});
+  return jwt.sign({aud: config.vault_url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
 function ecdsaVerify(_data) {
