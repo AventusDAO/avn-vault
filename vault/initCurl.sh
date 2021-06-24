@@ -19,15 +19,16 @@ echo "Registering avn-vault plugin"
 SHA256=$(sha256sum ./plugin/avn-vault | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"type": 3, "command": "avn-vault", "sha256": $s}')
 curl -s \
-    -X PUT \
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
+    -X PUT \
     -d "$plugin_registration_data" \
     $vault_url/sys/plugins/catalog/secret/avn-vault
 
 
 echo "Enabling avn-vault plugin"
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
     -d '{"type": "avn-vault"}' \
@@ -45,6 +46,7 @@ curl -s \
 echo "Adding app policy"
 app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -54,6 +56,7 @@ curl -s \
 
 echo "Creating 'avn-vault-app' approle"
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -63,6 +66,7 @@ curl -s \
 
 echo "Getting 'avn-vault-app' role_id"
 app_role_id=$(curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X GET \
     $vault_url/auth/approle/role/avn-vault-app/role-id | jq -r '.data.role_id')
@@ -70,6 +74,7 @@ app_role_id=$(curl -s \
 
 echo "Getting 'avn-vault-app' secret_id"
 app_secret_id=$(curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
     -d '{}' \
@@ -78,6 +83,7 @@ app_secret_id=$(curl -s \
 
 echo "Enabling vault userpass auth method"
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -97,6 +103,7 @@ EOF
 echo "Adding authority policy"
 authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -106,6 +113,7 @@ curl -s \
 
 echo "Enabling vault JWT auth method"
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -117,6 +125,7 @@ echo "Uploading public key for JWT validation"
 pubkey=$(cat $settingsDir/jwt_pubkey.pem)
 jwt_pubkey_data=$(jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}')
 curl -s \
+    -H "X-Vault-Request: true" \
     -X PUT \
     -H "X-Vault-Token: $vault_root_token" \
     -d "${jwt_pubkey_data}" \
@@ -135,6 +144,7 @@ EOF
 echo "Adding user policy"
 user_policy=$(jq -Rs '{ "policy": . }' ./policies/user.hcl)
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -145,6 +155,7 @@ curl -s \
 echo "Creating new vault user: '$authority_username'"
 authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
@@ -155,6 +166,7 @@ curl -s \
 echo "Creating new avn-vault account for '$authority_username' from mnemonic"
 authority_ecdsa_data=$(jq -n --arg n $authority_username --arg m "$authority_mnemonic" '{"name": $n, "mnemonic": $m}')
 curl -s \
+    -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
