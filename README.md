@@ -50,7 +50,7 @@ vault server -dev -dev-root-token-id=root -config=vault_server_config.hcl
 ```
 Now in a separate terminal run the vault initialisation script:
 ```
-sh init.sh
+sh initCurl.sh
 ```
 
 ### AvnVaultApp
