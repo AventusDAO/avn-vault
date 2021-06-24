@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 	"encoding/hex"
 
 	"github.com/miguelmota/go-ethereum-hdwallet"
+	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/hashicorp/vault/sdk/framework"
 	"github.com/hashicorp/vault/sdk/logical"
 )
@@ -147,12 +149,18 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 	message := data.Get("message").(string)
 	name := data.Get("name").(string)
 
+	msgBytes, err := hex.DecodeString(strings.TrimPrefix(message, "0x"))
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash := accounts.TextHash(msgBytes)
+
 	authorityJSON, err := readAuthority(ctx, req, name)
 	if err != nil {
 		return nil, err
 	}
 
-	msg := []byte(message)
 	wallet, err := hdwallet.NewFromMnemonic(authorityJSON.Mnemonic)
 	if err != nil {
 		return nil, err
@@ -165,7 +173,7 @@ func (b *PluginBackend) pathAuthoritySignMessage(ctx context.Context, req *logic
 		return nil, err
 	}
 
-	signature, err := wallet.SignText(account, msg)
+	signature, err := wallet.SignHash(account, []byte(msgHash))
 	if err != nil {
 		return nil, err
 	}
