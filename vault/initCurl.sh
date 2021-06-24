@@ -15,6 +15,17 @@ openssl genrsa -out $settingsDir/jwt_privkey.pem 2048 2>/dev/null
 openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem 2>/dev/null
 
 # vault setup
+echo "Registering avn-vault plugin"
+SHA256=$(sha256sum ./plugin/avn-vault | cut -d ' ' -f1)
+plugin_registration_data=$(jq -n --arg s $SHA256 '{"type": 3, "command": "avn-vault", "sha256": $s}')
+curl -s \
+    -X PUT \
+    -H "X-Vault-Request: true" \
+    -H "X-Vault-Token: $vault_root_token" \
+    -d "$plugin_registration_data" \
+    $vault_url/sys/plugins/catalog/secret/avn-vault
+
+
 echo "Enabling avn-vault plugin"
 curl -s \
     -H "X-Vault-Token: $vault_root_token" \
