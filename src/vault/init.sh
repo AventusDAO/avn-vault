@@ -17,7 +17,7 @@ openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settings
 # vault setup
 echo "Registering avn-vault plugin"
 SHA256=$(sha256sum ./plugins/avn-vault | cut -d ' ' -f1)
-plugin_registration_data=$(jq -n --arg s $SHA256 '{"type": 3, "command": "avn-vault", "sha256": $s}')
+plugin_registration_data=$(jq -n --arg s $SHA256 '{"command": "avn-vault", "sha256": $s}')
 curl -s \
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
