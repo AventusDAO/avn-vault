@@ -2,8 +2,8 @@
 
 **/package-lock.json
 
-vault/settings
+src/vault/settings
 
-vault/policies/authority.hcl
+src/vault/policies/authority.hcl
 
-vault/policies/user.hcl
+src/vault/policies/user.hcl
