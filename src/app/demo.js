@@ -3,15 +3,14 @@ const config = require('../vault/settings/config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
-const colors = require('colors');
+const colors = require('colors')
 const fs = require('fs')
 const jwt = require('jsonwebtoken')
 
 const authority = {username : config.authority_username, password: config.authority_password}
 const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
 const user = {username : 'test_user'}
-const avn_message = 'test message'
-const eth_message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
+const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
 async function main() {
   console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
@@ -21,7 +20,7 @@ async function main() {
 
   console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET'.cyan)
   try {
-    await vault.authoritySign(eth_message)
+    await vault.authoritySign(message)
   } catch (error) {
     console.log(error.red)
   }
@@ -30,7 +29,7 @@ async function main() {
   console.log(await vault.setAuthority(authority.username, authority.password))
 
   console.log('\nSIGN USING THE AUTHORITY'.cyan)
-  let data = await vault.authoritySign(eth_message)
+  let data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
 
   console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
@@ -41,7 +40,7 @@ async function main() {
 
   console.log('\nSET THE NEW AUTHORITY AND SIGN AND VERIFY'.cyan)
   console.log(await vault.setAuthority(new_authority.username, new_authority.password))
-  data = await vault.authoritySign(eth_message)
+  data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
   console.log(ecdsaVerify(data).green)
 
@@ -50,7 +49,7 @@ async function main() {
 
   const jwtoken = getJwt(user.username)
   console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta, jwtoken.slice(0,50).brightCyan+'...'.brightCyan)
-  data = await vault.userSign(avn_message, user.username, jwtoken)
+  data = await vault.userSign(message, user.username, jwtoken)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
