@@ -154,6 +154,13 @@ curl -s \
 # config output
 echo "writing json and yaml configs"
 jq -n --arg u $vault_url/ --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
-yq eval -P $settingsDir/config.json > $settingsDir/config.yaml
+cat > $settingsDir/config.yaml << EOF
+vault_url: $vault_url
+app_role_id: $app_role_id
+app_secret_id: $app_secret_id
+authority_username: $authority_username
+authority_password: $authority_password
+EOF
+
 
 echo "\e[31mYOU SHOULD REVOKE ROOT POWERS AFTER SETUP!\e[0m"
