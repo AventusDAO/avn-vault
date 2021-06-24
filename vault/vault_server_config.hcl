@@ -1,1 +1,1 @@
-plugin_directory = "./plugin/"
+plugin_directory = "./plugins/"

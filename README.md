@@ -45,7 +45,7 @@ node -r esm verify.js
 From the vault directory build the plugin (if required) and start the vault server
 ```
 cd vault
-go build -o plugin/avn-vault
+go build -o plugins/avn-vault
 vault server -dev -dev-root-token-id=root -config=vault_server_config.hcl
 ```
 Now in a separate terminal run the vault initialisation script:

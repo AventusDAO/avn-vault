@@ -16,7 +16,7 @@ openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settings
 
 # vault setup
 echo "Registering avn-vault plugin"
-SHA256=$(sha256sum ./plugin/avn-vault | cut -d ' ' -f1)
+SHA256=$(sha256sum ./plugins/avn-vault | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"type": 3, "command": "avn-vault", "sha256": $s}')
 curl -s \
     -H "X-Vault-Request: true" \
@@ -132,7 +132,7 @@ curl -s \
     $vault_url/auth/jwt/config
 
 
-echo "Injecting JWT identity macro into user policy path" 
+echo "Injecting JWT identity macro into user policy path"
 jwt_accessor="$(curl -s -H "X-Vault-Token: $vault_root_token" $vault_url/sys/auth | jq -r '.["jwt/"].accessor')"
 cat > ./policies/user.hcl << EOF
 path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
