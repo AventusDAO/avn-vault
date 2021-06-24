@@ -17,6 +17,6 @@ RUN chmod -R 777 /vault/policies
 
 WORKDIR /vault
 
-COPY vault/initCurl.sh .
+COPY vault/init.sh .
 
 RUN pwd && ls -la

@@ -29,7 +29,7 @@ services:
       - ./src/settings:/vault/settings
     depends_on:
         - vault-dev
-    command: "sh initCurl.sh"
+    command: "sh init.sh"
     networks:
         - vault
 
