@@ -3,16 +3,17 @@ version: "3.2"
 services:
   vault-dev:
     image: vault:latest
+    build: ./src/vault
     restart: on-failure
     tty: true
     cap_add:
         - IPC_LOCK
-    volumes:
-         - ./src/vault/plugin:/vault/plugin
+    # volumes:
+    #      - ./src/vault/plugin/:/vault/plugin/
     environment:
         VAULT_ADDR: "http://0.0.0.0:8200"
         VAULT_DEV_ROOT_TOKEN_ID: "root"
-    entrypoint: vault server -dev -dev-plugin-dir=/vault/plugin/ -dev-listen-address="0.0.0.0:8200" -log-level=trace
+    #entrypoint: vault server -dev -dev-plugin-dir=/vault/plugin/ -dev-listen-address="0.0.0.0:8200" -log-level=trace
     ports:
         - 8200:8200
     networks:
@@ -25,11 +26,10 @@ services:
         VAULT_TOKEN: "root"
     restart: "on-failure"
     volumes:
-      - ./docker/init-dev.sh:/init.sh
-      - ./src/settings:/settings
+      - ./src/settings:/vault/settings
     depends_on:
         - vault-dev
-    command: "sh init.sh"
+    command: "sh initCurl.sh"
     networks:
         - vault
 

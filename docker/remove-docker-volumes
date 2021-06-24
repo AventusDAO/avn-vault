@@ -11,7 +11,7 @@ read -t "$TIMEOUT_SEC" -er -i "$ANSWER" -p "Really remove all Docker volumes for
 echo
 
 if [ "$ANSWER" = "y" -o "$ANSWER" = "Y" ]; then
-  (cd "$DIR/.." && docker-compose down -v)
+  (cd "$DIR/.." && docker-compose down -v --rmi 'all')
 else
   echo "The answer was not positive, doing nothing"
 fi

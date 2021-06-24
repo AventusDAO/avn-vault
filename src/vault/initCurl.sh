@@ -3,20 +3,20 @@
 # setup vars
 vault_root_token="root"
 settingsDir="./settings"
-vault_url="http://127.0.0.1:8200/v1"
+vault_url="http://vault-dev:8200/v1"
 authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 
 # JWT keys
 echo "Creating new rsa256 key pair for JWT"
-mkdir -p $settingsDir
-openssl genrsa -out $settingsDir/jwt_privkey.pem 2048 2>/dev/null
-openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem 2>/dev/null
+#mkdir -p $settingsDir
+openssl genrsa -out $settingsDir/jwt_privkey.pem 2048
+openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem
 
 # vault setup
 echo "Registering avn-vault plugin"
-SHA256=$(sha256sum ./plugin/avn-vault | cut -d ' ' -f1)
+SHA256=$(sha256sum ./plugins/avn-vault | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"type": 3, "command": "avn-vault", "sha256": $s}')
 curl -s \
     -H "X-Vault-Request: true" \
@@ -71,6 +71,13 @@ app_role_id=$(curl -s \
     -X GET \
     $vault_url/auth/approle/role/avn-vault-app/role-id | jq -r '.data.role_id')
 
+# app_role_id=$(curl -s \
+#     -H "X-Vault-Request: true" \
+#     -H "X-Vault-Token: $vault_root_token" \
+#     -X GET \
+#     $vault_url/auth/approle/role/avn-vault-app/role-id)
+
+# echo "Generated app role id: " $app_role_id
 
 echo "Getting 'avn-vault-app' secret_id"
 app_secret_id=$(curl -s \
@@ -132,7 +139,7 @@ curl -s \
     $vault_url/auth/jwt/config
 
 
-echo "Injecting JWT identity macro into user policy path" 
+echo "Injecting JWT identity macro into user policy path"
 jwt_accessor="$(curl -s -H "X-Vault-Token: $vault_root_token" $vault_url/sys/auth | jq -r '.["jwt/"].accessor')"
 cat > ./policies/user.hcl << EOF
 path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {

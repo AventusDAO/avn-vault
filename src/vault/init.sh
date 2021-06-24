@@ -6,7 +6,7 @@ authority_username="test_authority"
 authority_password="1234567"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 
-echo "hello world" > $settingsDir/config.json
+#echo "hello world" > $settingsDir/config.json
 
 jq -n --arg u $url --arg r "role_id" --arg s "secret_id" --arg a $authority_username --arg p $authority_password '{"url": $u, "role_id": $r, "secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
 
