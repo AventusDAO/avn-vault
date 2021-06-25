@@ -1,9 +1,0 @@
-#!/bin/bash
-#
-# Stops Docker containers.
-# WARNING: passing '-v' removes volumes!
-#
-DIR=$(dirname "$0")
-
-(cd "$DIR/.." &&
-  docker-compose down --remove-orphans "$@")
