@@ -10,4 +10,4 @@ src/vault/policies/authority.hcl
 
 src/vault/policies/user.hcl
 
-plugins/*
+src/vault/plugins/*
