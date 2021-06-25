@@ -10,7 +10,7 @@ local-server: build-local
 		@cd src/vault && vault server -dev -dev-root-token-id=root -config=vault_server_config.hcl
 
 local-init:
-		@cd src/vault && sh init.sh http://127.0.0.1:8200
+		@cd src/vault && sh init.sh http://127.0.0.1:8200 '../app'
 
 demo:
 		@cd src/app && node demo.js

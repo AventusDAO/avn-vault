@@ -175,8 +175,8 @@ curl -s \
 
 # config output
 echo "writing json and yaml configs"
-jq -n --arg u $vault_url/ --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
-cat > ../app/config.yaml << EOF
+jq -n --arg u $vault_url/ --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > $2/config.json
+cat > $2/config.yaml << EOF
 vault_url: $vault_url/
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id
