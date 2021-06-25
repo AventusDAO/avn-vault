@@ -1,0 +1,38 @@
+version: "3.2"
+
+services:
+  vault-dev:
+    image: vault:latest
+    build: ./src/vault
+    restart: on-failure
+    tty: true
+    cap_add:
+      - IPC_LOCK
+    volumes:
+      - ./src/vault/vault_server_config.hcl/:/vault/vault_server_config.hcl:ro
+    environment:
+      VAULT_ADDR: "http://0.0.0.0:8200"
+      VAULT_DEV_ROOT_TOKEN_ID: "root"
+    ports:
+      - 8200:8200
+    networks:
+      - vault
+
+  vault-dev-init:
+    build: ./src
+    environment:
+      VAULT_ADDR: http://vault-dev:8200
+      VAULT_TOKEN: "root"
+    restart: "on-failure"
+    volumes:
+      - ./src/vault/jwt:/vault/jwt
+      - ./src/app:/vault/app
+    depends_on:
+      - vault-dev
+    command: "sh init.sh http://vault-dev:8200 /vault/app"
+    networks:
+      - vault
+
+networks:
+  vault:
+    driver: bridge
