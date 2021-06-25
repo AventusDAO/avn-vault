@@ -2,17 +2,16 @@
 
 # setup vars
 vault_root_token="root"
-settingsDir="./settings"
-vault_url="http://127.0.0.1:8200/v1"
+vault_url="$1/v1"
 authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 
 # JWT keys
 echo "Creating new rsa256 key pair for JWT"
-mkdir -p $settingsDir
-openssl genrsa -out $settingsDir/jwt_privkey.pem 2048 2>/dev/null
-openssl rsa -in $settingsDir/jwt_privkey.pem -outform PEM -pubout -out $settingsDir/jwt_pubkey.pem 2>/dev/null
+mkdir -p jwt
+openssl genrsa -out jwt/privkey.pem 2048 2>/dev/null
+openssl rsa -in jwt/privkey.pem -outform PEM -pubout -out jwt/pubkey.pem 2>/dev/null
 
 # vault setup
 echo "Registering avn-vault plugin"
@@ -122,7 +121,7 @@ curl -s \
 
 
 echo "Uploading public key for JWT validation"
-pubkey=$(cat $settingsDir/jwt_pubkey.pem)
+pubkey=$(cat jwt/pubkey.pem)
 jwt_pubkey_data=$(jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}')
 curl -s \
     -H "X-Vault-Request: true" \
@@ -176,8 +175,8 @@ curl -s \
 
 # config output
 echo "writing json and yaml configs"
-jq -n --arg u $vault_url/ --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > $settingsDir/config.json
-cat > $settingsDir/config.yaml << EOF
+jq -n --arg u $vault_url/ --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > ../app/config.json
+cat > ../app/config.yaml << EOF
 vault_url: $vault_url/
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id

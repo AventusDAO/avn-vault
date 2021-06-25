@@ -2,8 +2,12 @@
 
 **/package-lock.json
 
-src/vault/settings
+src/app/config*
+
+jwt
 
 src/vault/policies/authority.hcl
 
 src/vault/policies/user.hcl
+
+plugins/*
