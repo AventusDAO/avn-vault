@@ -15,6 +15,5 @@ local-init:
 demo:
 		@cd src/app && node demo.js
 
-
-docker-init:
-		@cd src/vault && sh init.sh http://vault-dev:8200
+docker: build-docker
+		@sh docker/start
