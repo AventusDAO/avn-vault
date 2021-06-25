@@ -45,7 +45,7 @@ async function main() {
   console.log(ecdsaVerify(data).green)
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
-  console.log('new user', await vault.createNewUser(user.username))
+  console.log(await vault.createNewUser(user.username))
 
   const jwtoken = getJwt(user.username)
   console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta, jwtoken.slice(0,50).brightCyan+'...'.brightCyan)
