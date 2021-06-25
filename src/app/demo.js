@@ -1,5 +1,5 @@
 const Vault = require('./AvnVaultApp')
-const config = require('../vault/settings/config.json')
+const config = require('./config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
@@ -45,7 +45,7 @@ async function main() {
   console.log(ecdsaVerify(data).green)
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
-  console.log('new user', await vault.createNewUser(user.username))
+  console.log(await vault.createNewUser(user.username))
 
   const jwtoken = getJwt(user.username)
   console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta, jwtoken.slice(0,50).brightCyan+'...'.brightCyan)
@@ -60,7 +60,7 @@ async function main() {
 }
 
 function getJwt(_username) {
-  const privateKey = fs.readFileSync('../vault/settings/jwt_privkey.pem')
+  const privateKey = fs.readFileSync('../vault/jwt/privkey.pem')
   return jwt.sign({aud: config.vault_url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
