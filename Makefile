@@ -17,3 +17,6 @@ demo:
 
 docker: build-docker
 		@sh docker/start
+
+remote-server: build-local
+		@cd src/vault && vault server -dev-root-token-id=root -config=vault_remote_server_config.hcl
