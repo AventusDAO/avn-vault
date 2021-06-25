@@ -31,3 +31,9 @@ In a separate terminal initialise vault and run the AvnVaultApp demo:
 make local-init
 make demo
 ```
+
+### Docker dev
+To run vault in a docker container, run:
+```
+make docker
+```
