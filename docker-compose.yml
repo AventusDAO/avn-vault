@@ -25,7 +25,8 @@ services:
         VAULT_TOKEN: "root"
     restart: "on-failure"
     volumes:
-      - ./src/jwt:/vault/jwt
+      - ./src/vault/jwt:/vault/jwt
+      - ./src/app:/vault/app
     depends_on:
         - vault-dev
     command: "sh init.sh http://vault-dev:8200"
