@@ -15,7 +15,7 @@ mkdir -p jwt
 openssl genrsa -out jwt/privkey.pem 2048 2>/dev/null
 openssl rsa -in jwt/privkey.pem -outform PEM -pubout -out jwt/pubkey.pem 2>/dev/null
 
-chmod 777 jwt/pubkey.pem
+chmod 777 jwt/privkey.pem
 
 # vault setup
 echo "Registering avn-vault plugin"
