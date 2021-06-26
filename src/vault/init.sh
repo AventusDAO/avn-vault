@@ -34,7 +34,7 @@ curl \
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
-    -d '{"type": "plugin", "plugin_name": "avn-vault", "config": {"force_no_cache": true, "passthrough_request_headers": ["X-Vault-Namespace"] }}' \
+    -d '{"type": "plugin", "plugin_name": "avn-vault", "config": {"force_no_cache": true }}' \
     $vault_url/sys/mounts/avn-vault
 
 

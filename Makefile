@@ -31,7 +31,7 @@ local:	stop-docker	start-local
 	@cd src/vault && sh init.sh http://127.0.0.1:8200 ../app root
 
 remote:	start-remote
-	@sleep 5 && cd src/vault && sh init-prod.sh http://127.0.0.1:8200 ../app
+	@sleep 3 && cd src/vault && sh init-prod.sh http://127.0.0.1:8200 ../app
 
 docker:	stop-docker	start-docker
 
