@@ -1,4 +1,4 @@
-# Prerequisites
+## Prerequisites
 Install node modules
 ```
 npm install
@@ -21,33 +21,26 @@ sudo apt update
 sudo apt install jq
 ```
 
-# Dev
 ## Local
 Start a local vault server:
 ```
-make local
-```
-To run the AvnVaultApp demo against the local server:
-```
-make demo
+sudo make local
 ```
 
 ## Docker
 To run vault in a docker container:
 ```
-make docker
-```
-To run the AvnVaultApp demo against the docker container:
-```
-make demo
+sudo make docker
 ```
 
 ## Remote
-Start the remote server:
+Start a remote server:
 ```
-make start-remote
+sudo make remote
 ```
-In a separate terminal initialise the remote vault:
+
+## Demo
+To run the AvnVaultApp demo against any of the above setups:
 ```
-make remote-int
+make demo
 ```
