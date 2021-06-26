@@ -9,7 +9,7 @@ services:
     cap_add:
       - IPC_LOCK
     volumes:
-      - ./src/vault/vault_server_config.hcl/:/vault/vault_server_config.hcl:ro
+      - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     environment:
       VAULT_ADDR: "http://0.0.0.0:8200"
       VAULT_DEV_ROOT_TOKEN_ID: "root"
@@ -29,7 +29,7 @@ services:
       - ./src/app:/vault/app
     depends_on:
       - vault-dev
-    command: "sh init.sh http://vault-dev:8200 /vault/app"
+    command: "sh init.sh http://vault-dev:8200 /vault/app root"
     networks:
       - vault
 

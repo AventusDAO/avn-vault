@@ -25,22 +25,18 @@ sudo apt install jq
 ## Local
 Start a local vault server:
 ```
-make local-server
+make local
 ```
-In a separate terminal initialise vault:
-```
-make local-init
-```
-Run the AvnVaultApp demo against the local server:
+To run the AvnVaultApp demo against the local server:
 ```
 make demo
 ```
 
 ## Docker
-To run vault in a docker container, run:
+To run vault in a docker container:
 ```
 make docker
 ```
-Run the AvnVaultApp demo against the docker container:
+To run the AvnVaultApp demo against the docker container:
 ```
 make demo

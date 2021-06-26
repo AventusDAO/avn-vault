@@ -11,3 +11,5 @@ src/vault/policies/authority.hcl
 src/vault/policies/user.hcl
 
 src/vault/plugins/avn-vault
+
+src/vault/files
