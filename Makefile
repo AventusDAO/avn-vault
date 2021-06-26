@@ -27,7 +27,7 @@ stop-docker: 	stop
 stop-remote: 	stop-docker
 				@rm -rf src/vault/files
 
-local: 			stop-docker		start-local
+local:			stop-docker		start-local
 				@cd src/vault && sh init.sh http://127.0.0.1:8200 ../app root
 
 remote:			start-remote
