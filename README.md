@@ -40,3 +40,14 @@ make docker
 To run the AvnVaultApp demo against the docker container:
 ```
 make demo
+```
+
+## Remote
+Start the remote server:
+```
+make start-remote
+```
+In a separate terminal initialise the remote vault:
+```
+make remote-int
+```
