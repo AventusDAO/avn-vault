@@ -30,7 +30,6 @@ stop-remote: 	stop-docker
 remote-init:
 				@cd src/vault && sh init-prod.sh http://127.0.0.1:8200 ../app
 
-remote:			start-remote	remote-init
 
 
 build-docker:
