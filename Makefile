@@ -30,10 +30,10 @@ build-docker:
 start-docker: build-docker
 		@sh docker/start
 
-stop-docker: stop-local
+stop-docker: stop
 		@sh docker/stop
 
-docker: stop-local		stop-docker		start-docker
+docker: stop		stop-docker		start-docker
 
 demo:
 		@cd src/app && node demo.js
