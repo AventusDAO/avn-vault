@@ -1,46 +1,43 @@
 ## Prerequisites
-Install node modules
+Node modules
 ```
 npm install
 ```
-Install Vault
+Vault
 ```
 curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
 sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
 sudo apt-get update && sudo apt-get install vault
 ```
-Install Golang
+Golang
 ```
 sudo add-apt-repository ppa:longsleep/golang-backports
 sudo apt update
 sudo apt install golang-go
 ```
-Install jq
+jq
 ```
 sudo apt update
 sudo apt install jq
 ```
 
-## Local
-Start a local vault server:
+## Local development
 ```
-sudo make local
+sudo make dev
 ```
 
 ## Docker
-To run vault in a docker container:
 ```
 sudo make docker
 ```
 
-## Remote
-Start a remote server:
+## Production
 ```
-sudo make remote
+sudo make prod
 ```
 
 ## Demo
-To run the AvnVaultApp demo against any of the above setups:
+Runs AvnVaultApp demo against any above setup:
 ```
 make demo
 ```
