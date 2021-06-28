@@ -2,7 +2,7 @@
 
 # setup vars
 localhost_url="http://127.0.0.1:8200/v1/"
-vault_root_token="root"
+vault_root_token="$3"
 vault_url="$1/v1"
 authority_username="test_authority"
 authority_password="password"
@@ -34,7 +34,7 @@ curl \
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
-    -d '{"type": "avn-vault"}' \
+    -d '{"type": "plugin", "plugin_name": "avn-vault", "config": {"force_no_cache": true }}' \
     $vault_url/sys/mounts/avn-vault
 
 
