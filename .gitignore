@@ -4,11 +4,7 @@
 
 src/app/config*
 
-jwt
-
 src/vault/policies/authority.hcl
-
-src/vault/policies/user.hcl
 
 src/vault/plugins/avn-vault
 

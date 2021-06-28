@@ -5,7 +5,6 @@ const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
 const colors = require('colors')
 const fs = require('fs')
-const jwt = require('jsonwebtoken')
 
 const authority = {username : config.authority_username, password: config.authority_password}
 const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
@@ -47,9 +46,8 @@ async function main() {
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   console.log(await vault.createNewUser(user.username))
 
-  const jwtoken = getJwt(user.username)
-  console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta, jwtoken.slice(0,50).brightCyan+'...'.brightCyan)
-  data = await vault.userSign(message, user.username, jwtoken)
+  console.log('\nUSER SIGN USING USERNAME AND AUTH0 JSON WEB TOKEN'.cyan, user.username.brightMagenta)
+  data = await vault.userSign(message, user.username)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
@@ -57,11 +55,6 @@ async function main() {
 
   console.log()
   process.exit(0);
-}
-
-function getJwt(_username) {
-  const privateKey = fs.readFileSync('../vault/jwt/privkey.pem')
-  return jwt.sign({aud: config.vault_url, username: _username}, privateKey, {algorithm: 'RS256'});
 }
 
 function ecdsaVerify(_data) {

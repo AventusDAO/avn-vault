@@ -25,7 +25,6 @@ services:
       VAULT_TOKEN: "root"
     restart: "on-failure"
     volumes:
-      - ./src/vault/jwt:/vault/jwt
       - ./src/app:/vault/app
     depends_on:
       - vault-dev

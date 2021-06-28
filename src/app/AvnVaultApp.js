@@ -27,7 +27,7 @@ async function get(_url, _token) {
     return (await axios({method: 'get', url: _url, headers: headers})).data.data
   } catch (err) {
     if (err.response) {
-        if (err.response.status == 404)
+        if (err.response.status == 404 || err.response.data.errors[0].includes('Error reading user'))
         return ''
       else
         throw new Error('vault - ' + err.response.data.errors.toString())
@@ -45,12 +45,6 @@ async function appLogin(_baseURL, _role_id, _secret_id) {
 async function authorityLogin(_baseURL, _username, _password) {
   const url = _baseURL + 'auth/userpass/login/' + _username
   const data = {password: _password}
-  return await post(url, data)
-}
-
-async function userLogin(_baseURL, _username, _jwt) {
-  const url = _baseURL + 'auth/jwt/login'
-  const data = {role: _username, jwt: _jwt}
   return await post(url, data)
 }
 
@@ -94,19 +88,13 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
 
   this.createNewUser = async function(_username) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
-
-    const jwtUrl = this.baseURL + 'auth/jwt/role/' + _username
     const userUrl = this.baseURL + 'avn-vault/user/' + _username
-    const res = await get(jwtUrl, token)
-
+    const res = await get(userUrl, token)
     if (res === '') {
-      let data = {name: _username, user_claim: 'username', bound_audiences: this.baseURL, role_type: 'jwt', policies: 'user'}
-      await post(jwtUrl, data, token)
       data = {name: _username}
       return (await post(userUrl , data, token)).publicKey
-    } else {
-      return (await get(userUrl, token)).publicKey
-    }
+    } else 
+      return res.publicKey
   }
 
   this.authoritySign = async function(_message) {
@@ -121,11 +109,10 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return await post(url, data, token)
   }
 
-  this.userSign = async function(_message, _username, _jwt) {
-    const token = await userLogin(this.baseURL, _username, _jwt)
+  this.userSign = async function(_message, _username) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const url = this.baseURL + 'avn-vault/user/' + _username + '/sign'
     const data = {name: _username, message: _message}
-
     return await post(url, data, token)
   }
 }
