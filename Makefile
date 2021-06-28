@@ -17,7 +17,7 @@ build-prod:
 
 
 start-prod:	stop-prod	build-prod
-	@cd src/vault && gnome-terminal -- vault server -config=configs/prod.hcl &
+	@cd src/vault && vault server -config=configs/prod.hcl 2>/dev/null &
 
 
 build-docker:
