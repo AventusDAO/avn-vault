@@ -8,14 +8,6 @@ authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 
-# JWT keys
-echo "Creating new rsa256 key pair for JWT"
-rm -rf jwt
-mkdir -p jwt
-openssl genrsa -out jwt/privkey.pem 2048 2>/dev/null
-openssl rsa -in jwt/privkey.pem -outform PEM -pubout -out jwt/pubkey.pem 2>/dev/null
-
-chmod 777 jwt/privkey.pem
 
 # vault setup
 echo "Registering avn-vault plugin"
@@ -112,48 +104,6 @@ curl \
     -X POST \
     -d "$authority_policy" \
     $vault_url/sys/policy/authority
-
-
-echo "Enabling vault JWT auth method"
-curl \
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -X POST \
-    -d '{"type": "jwt"}' \
-    $vault_url/sys/auth/jwt
-
-
-echo "Uploading public key for JWT validation"
-pubkey=$(cat jwt/pubkey.pem)
-jwt_pubkey_data=$(jq -n --arg p "$pubkey" '{"jwt_validation_pubkeys": $p}')
-curl \
-    -H "X-Vault-Request: true" \
-    -X PUT \
-    -H "X-Vault-Token: $vault_root_token" \
-    -d "${jwt_pubkey_data}" \
-    $vault_url/auth/jwt/config
-
-
-echo "Injecting JWT identity macro into user policy path"
-jwt_accessor="$(curl -H "X-Vault-Token: $vault_root_token" $vault_url/sys/auth | jq -r '.["jwt/"].accessor')"
-cat > ./policies/user.hcl << EOF
-path "avn-vault/user/{{identity.entity.aliases.${jwt_accessor}.name}}/sign" {
-  capabilities = ["create", "update"]
-}
-EOF
-
-
-echo "Adding user policy"
-user_policy=$(jq -Rs '{ "policy": . }' ./policies/user.hcl)
-curl \
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -X POST \
-    -d "$user_policy" \
-    $vault_url/sys/policy/user
-
 
 echo "Creating new vault user: '$authority_username'"
 authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
