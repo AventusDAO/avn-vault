@@ -95,11 +95,14 @@ func (b *PluginBackend) pathRelayerCreate(ctx context.Context, req *logical.Requ
 		return nil, fmt.Errorf("requires mnemonic")
 	}
 
-	secret := b39.EntropyFromMnemonic(mnemonic)
-	seed := crypto.Sha256(secret)
-	var bz [32]byte
-	copy(bz[:], seed)
-	miniSecretKey, err := schnorrkel.NewMiniSecretKeyFromRaw(bz)
+	secret, err := b39.EntropyFromMnemonic(mnemonic)
+	if err != nil {
+		return nil, err
+	}
+
+	seed := sha256.Sum256(secret)
+
+	miniSecretKey, err := schnorrkel.NewMiniSecretKeyFromRaw(seed)
 	if err != nil {
 		return nil, err
 	}
@@ -180,13 +183,4 @@ func (b *PluginBackend) pathRelayerSignMessage(ctx context.Context, req *logical
 			"signature": sigHex,
 		},
 	}, nil
-}
-
-func pathExistenceCheck(ctx context.Context, req *logical.Request, data *framework.FieldData) (bool, error) {
-	out, err := req.Storage.Get(ctx, req.Path)
-	if err != nil {
-		return false, fmt.Errorf("existence check failed: %v", err)
-	}
-
-	return out != nil, nil
 }
