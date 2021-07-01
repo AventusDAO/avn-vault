@@ -21,10 +21,10 @@ func relayerPaths(b *PluginBackend) []*framework.Path {
 		{
 			Pattern: QualifiedPath("relayer/" + framework.GenericNameRegex("name")),
 			HelpSynopsis: "Generates a new relayer account",
-			HelpDescription: "Generates the sr25519 key pair for the named relayer from the passed mnemonic, returning the public key",
+			HelpDescription: "Generates the sr25519 key pair for the named relayer from the passed seed, returning the public key",
 			Fields: map[string]*framework.FieldSchema{
 				"name": {Type: framework.TypeString},
-				"mnemonic": {Type: framework.TypeString},
+				"seed": {Type: framework.TypeString},
 			},
 			ExistenceCheck: pathExistenceCheck,
 			Callbacks: map[logical.Operation]framework.OperationFunc{
