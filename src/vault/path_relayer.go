@@ -140,6 +140,7 @@ func (b *PluginBackend) pathRelayerRead(ctx context.Context, req *logical.Reques
 	return &logical.Response{
 		Data: map[string]interface{}{
 			"publicKey": relayerJSON.PublicKey,
+			"privateKey": "0x"+hex.EncodeToString(relayerJSON.PrivateKey[:]),
 		},
 	}, nil
 }

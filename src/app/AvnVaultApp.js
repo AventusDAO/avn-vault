@@ -145,7 +145,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
 
   this.relayerSign = async function(_message) {
     if (!RELAYER.set) {
-      throw 'Vault - call setRelayer to assign an authority'
+      throw 'Vault - call setRelayer to assign a relayer'
     }
 
     const token = await userpassLogin(this.baseURL, RELAYER.username, RELAYER.password)
@@ -160,5 +160,21 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     const url = this.baseURL + 'avn-vault/user/' + _username + '/sign'
     const data = {name: _username, message: _message}
     return await post(url, data, token)
+  }
+
+  this.getRelayerPK = async function() {
+    if (!RELAYER.set) {
+      throw 'Vault - call setRelayer to assign a relayer'
+    }
+
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
+    const url = this.baseURL + 'avn-vault/relayer/' + RELAYER.username
+    return (await get(url, token)).privateKey
+  }
+
+  this.getUserPK = async function(_username) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
+    const url = this.baseURL + 'avn-vault/user/' + _username
+    return (await get(url, token)).privateKey
   }
 }
