@@ -7,6 +7,9 @@ vault_url="$1/v1"
 authority_username="test_authority"
 authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
+relayer_username="test_relayer"
+relayer_password="password"
+relayer_mnemonic="save until belt resemble track pair case tent confirm submit rural first"
 
 
 # vault setup
@@ -127,15 +130,57 @@ curl \
     $vault_url/avn-vault/authority/$authority_username > /dev/null
 
 
+echo "Injecting user identity macro into relayer policy path"
+userpass_accessor="$(curl -H "X-Vault-Token: $vault_root_token" $vault_url/sys/auth | jq -r '.["userpass/"].accessor')"
+cat > ./policies/relayer.hcl << EOF
+path "avn-vault/relayer/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
+  capabilities = ["create", "update"]
+}
+EOF
+
+
+echo "Adding relayer policy"
+relayer_policy=$(jq -Rs '{ "policy": . }' ./policies/relayer.hcl)
+curl \
+    -H "X-Vault-Request: true" \
+    -H "X-Vault-Token: $vault_root_token" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$relayer_policy" \
+    $vault_url/sys/policy/relayer
+
+echo "Creating new vault user: '$relayer_username'"
+relayer_user_data=$(jq -n --arg t "userpass" --arg u $relayer_username --arg p $relayer_password --arg a "relayer" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
+curl \
+    -H "X-Vault-Request: true" \
+    -H "X-Vault-Token: $vault_root_token" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$relayer_user_data" \
+    $vault_url/auth/userpass/users/$relayer_username
+
+
+echo "Creating new avn-vault account for '$relayer_username' from mnemonic"
+relayer_ecdsa_data=$(jq -n --arg n $relayer_username --arg m "$relayer_mnemonic" '{"name": $n, "mnemonic": $m}')
+curl \
+    -H "X-Vault-Request: true" \
+    -H "X-Vault-Token: $vault_root_token" \
+    -H "Content-type: application/json" \
+    -X POST \
+    -d "$relayer_ecdsa_data" \
+    $vault_url/avn-vault/relayer/$relayer_username > /dev/null
+
 # config output
 echo "writing json and yaml configs"
-jq -n --arg u $localhost_url --arg r $app_role_id --arg s $app_secret_id --arg a $authority_username --arg p $authority_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $a, "authority_password": $p}' > $2/config.json
+jq -n --arg u $localhost_url --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > $2/config.json
 cat > $2/config.yaml << EOF
 vault_url: $localhost_url
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id
 authority_username: $authority_username
 authority_password: $authority_password
+relayer_username: $relayer_username
+relayer_password: $relayer_password
 EOF
 
 

@@ -8,6 +8,8 @@ const fs = require('fs')
 
 const authority = {username : config.authority_username, password: config.authority_password}
 const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
+const relayer = {username : config.relayer_username, password: config.relayer_password}
+const new_relayer = {username : 'new_relayer', password: '5555', mnemonic: 'aim chapter accident visit road about veteran battle tooth make speak ride'}
 const user = {username : 'test_user'}
 const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
@@ -18,6 +20,13 @@ async function main() {
 
 
   console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET'.cyan)
+  try {
+    await vault.authoritySign(message)
+  } catch (error) {
+    console.log(error.red)
+  }
+
+  console.log('\nATTEMPT TO SIGN PRIOR TO ANY RELAYER BEING SET'.cyan)
   try {
     await vault.authoritySign(message)
   } catch (error) {
@@ -42,6 +51,25 @@ async function main() {
   data = await vault.authoritySign(message)
   console.log('"%s" %s %s', data.message, data.address, data.signature)
   console.log(ecdsaVerify(data).green)
+
+  console.log('\nSET AN EXISTING RELAYER USING THEIR USERNAME AND PASSWORD'.cyan, relayer.username.brightMagenta, relayer.password.brightMagenta)
+  console.log(await vault.setRelayer(relayer.username, relayer.password))
+
+  console.log('\nSIGN USING THE RELAYER'.cyan)
+  data = await vault.relayerSign(message)
+  console.log('"%s" %s %s', data.message, data.address, data.signature)
+
+  console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
+  console.log(ecdsaVerify(data).green)
+
+  console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.mnemonic.brightCyan)
+  console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.mnemonic))
+
+  console.log('\nSET THE NEW RELAYER AND SIGN AND VERIFY'.cyan)
+  console.log(await vault.setRelayer(new_relayer.username, new_relayer.password))
+  data = await vault.relayerSign(message)
+  console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
+  console.log((await sr25519Verify(data)).green)
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   console.log(await vault.createNewUser(user.username))
