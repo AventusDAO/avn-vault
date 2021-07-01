@@ -62,6 +62,9 @@ async function main() {
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
+  console.log('\nGET RELAYER PRIVATE KEY'.cyan, relayer.username.brightMagenta)
+  console.log(await vault.getRelayerPrivateKey())
+
   console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.seed.brightCyan)
   console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.seed))
 
@@ -80,6 +83,9 @@ async function main() {
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
+
+  console.log('\nGET USER PRIVATE KEY'.cyan, user.username.brightMagenta)
+  console.log(await vault.getUserPrivateKey(user.username))
 
   console.log()
   process.exit(0);

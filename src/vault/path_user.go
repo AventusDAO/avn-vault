@@ -123,6 +123,7 @@ func (b *PluginBackend) pathUserRead(ctx context.Context, req *logical.Request, 
 	return &logical.Response{
 		Data: map[string]interface{}{
 			"publicKey": userJSON.PublicKey,
+			"privateKey": "0x"+hex.EncodeToString(userJSON.PrivateKey[:]),
 		},
 	}, nil
 }
