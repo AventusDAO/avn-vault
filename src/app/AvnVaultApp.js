@@ -162,7 +162,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return await post(url, data, token)
   }
 
-  this.getRelayerPK = async function() {
+  this.getRelayerPrivateKey = async function() {
     if (!RELAYER.set) {
       throw 'Vault - call setRelayer to assign a relayer'
     }
@@ -172,7 +172,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return (await get(url, token)).privateKey
   }
 
-  this.getUserPK = async function(_username) {
+  this.getUserPrivateKey = async function(_username) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const url = this.baseURL + 'avn-vault/user/' + _username
     return (await get(url, token)).privateKey
