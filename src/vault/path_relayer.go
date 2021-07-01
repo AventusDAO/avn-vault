@@ -5,10 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"encoding/hex"
-	"crypto/sha256"
 
 	schnorrkel "github.com/ChainSafe/go-schnorrkel"
-	b39 "github.com/tyler-smith/go-bip39"
 	"github.com/hashicorp/vault/sdk/framework"
 	"github.com/hashicorp/vault/sdk/logical"
 )
@@ -89,20 +87,17 @@ func readRelayer(ctx context.Context, req *logical.Request, name string) (*Relay
 
 func (b *PluginBackend) pathRelayerCreate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	name := data.Get("name").(string)
-	mnemonic := data.Get("mnemonic").(string)
+	seed := data.Get("seed").(string)
 
-	if mnemonic == "" {
-		return nil, fmt.Errorf("requires mnemonic")
-	}
-
-	secret, err := b39.EntropyFromMnemonic(mnemonic)
+	seedBytes, err := hex.DecodeString(strings.TrimPrefix(seed, "0x"))
 	if err != nil {
 		return nil, err
 	}
 
-	seed := sha256.Sum256(secret)
+	var s [32]byte
+	copy(s[:], seedBytes[:])
 
-	miniSecretKey, err := schnorrkel.NewMiniSecretKeyFromRaw(seed)
+	miniSecretKey, err := schnorrkel.NewMiniSecretKeyFromRaw(s)
 	if err != nil {
 		return nil, err
 	}

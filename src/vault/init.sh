@@ -9,7 +9,7 @@ authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 relayer_username="test_relayer"
 relayer_password="password"
-relayer_mnemonic="save until belt resemble track pair case tent confirm submit rural first"
+relayer_seed="save until belt resemble track pair case tent confirm submit rural first"
 
 
 # vault setup
@@ -160,14 +160,14 @@ curl \
     $vault_url/auth/userpass/users/$relayer_username
 
 
-echo "Creating new avn-vault account for '$relayer_username' from mnemonic"
-relayer_ecdsa_data=$(jq -n --arg n $relayer_username --arg m "$relayer_mnemonic" '{"name": $n, "mnemonic": $m}')
+echo "Creating new avn-vault account for '$relayer_username' from seed"
+relayer_sr25519_data=$(jq -n --arg n $relayer_username --arg s "$relayer_seed" '{"name": $n, "seed": $s}')
 curl \
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
     -X POST \
-    -d "$relayer_ecdsa_data" \
+    -d "$relayer_sr25519_data" \
     $vault_url/avn-vault/relayer/$relayer_username > /dev/null
 
 # config output

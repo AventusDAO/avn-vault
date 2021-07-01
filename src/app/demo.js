@@ -9,7 +9,7 @@ const fs = require('fs')
 const authority = {username : config.authority_username, password: config.authority_password}
 const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
 const relayer = {username : config.relayer_username, password: config.relayer_password}
-const new_relayer = {username : 'new_relayer', password: '5555', mnemonic: 'aim chapter accident visit road about veteran battle tooth make speak ride'}
+const new_relayer = {username : 'new_relayer', password: '5555', seed: '0xd8dff86c8d67a028b1d2f05ea8d841f1ef5482e88c78a9a1e9a50575b44c4962'}
 const user = {username : 'test_user'}
 const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
@@ -62,8 +62,8 @@ async function main() {
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
-  console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.mnemonic.brightCyan)
-  console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.mnemonic))
+  console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.seed.brightCyan)
+  console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.seed))
 
   console.log('\nSET THE NEW RELAYER AND SIGN AND VERIFY'.cyan)
   console.log(await vault.setRelayer(new_relayer.username, new_relayer.password))

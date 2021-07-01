@@ -103,7 +103,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
-  this.createNewRelayer = async function(_username, _password, _mnemonic) {
+  this.createNewRelayer = async function(_username, _password, _seed) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
     const usersUrl = this.baseURL + 'auth/userpass/users/' + _username
@@ -113,7 +113,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     if (res === '') {
       let data = {username: _username, password: _password, policies: 'relayer'}
       await post(usersUrl, data, token)
-      data = {mnemonic: _mnemonic}
+      data = {seed: _seed}
       return (await post(relayerUrl, data, token)).publicKey
     } else {
       return (await get(relayerUrl, token)).publicKey
