@@ -42,7 +42,7 @@ async function appLogin(_baseURL, _role_id, _secret_id) {
   return await post(url, data)
 }
 
-async function authorityLogin(_baseURL, _username, _password) {
+async function userpassLogin(_baseURL, _username, _password) {
   const url = _baseURL + 'auth/userpass/login/' + _username
   const data = {password: _password}
   return await post(url, data)
@@ -53,6 +53,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
   const ROLE_ID = _role_id
   const SECRET_ID = _secret_id
   let AUTHORITY = {username: '', password: '', set : false}
+  let RELAYER = {username: '', password: '', set : false}
 
   this.setAuthority = async function(_username, _password) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
@@ -68,6 +69,22 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       return res.address
     }
   }
+
+  this.setRelayer = async function(_username, _password) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
+    const url = this.baseURL + 'avn-vault/relayer/' + _username
+    const res = await get(url, token)
+
+    if (res === '') {
+      throw 'Vault - relayer does not exist'
+    } else {
+      RELAYER.username = _username
+      RELAYER.password = _password
+      RELAYER.set = true
+      return res.publicKey
+    }
+  }
+
 
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
@@ -86,6 +103,23 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
+  this.createNewRelayer = async function(_username, _password, _seed) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
+
+    const usersUrl = this.baseURL + 'auth/userpass/users/' + _username
+    const relayerUrl = this.baseURL + 'avn-vault/relayer/' + _username
+    const res = await get(usersUrl, token)
+
+    if (res === '') {
+      let data = {username: _username, password: _password, policies: 'relayer'}
+      await post(usersUrl, data, token)
+      data = {seed: _seed}
+      return (await post(relayerUrl, data, token)).publicKey
+    } else {
+      return (await get(relayerUrl, token)).publicKey
+    }
+  }
+
   this.createNewUser = async function(_username) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const userUrl = this.baseURL + 'avn-vault/user/' + _username
@@ -93,7 +127,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     if (res === '') {
       data = {name: _username}
       return (await post(userUrl , data, token)).publicKey
-    } else 
+    } else
       return res.publicKey
   }
 
@@ -102,8 +136,20 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       throw 'Vault - call setAuthority to assign an authority'
     }
 
-    const token = await authorityLogin(this.baseURL, AUTHORITY.username, AUTHORITY.password)
+    const token = await userpassLogin(this.baseURL, AUTHORITY.username, AUTHORITY.password)
     const url = this.baseURL + 'avn-vault/authority/' + AUTHORITY.username + '/sign'
+    const data = {message: _message}
+
+    return await post(url, data, token)
+  }
+
+  this.relayerSign = async function(_message) {
+    if (!RELAYER.set) {
+      throw 'Vault - call setRelayer to assign an authority'
+    }
+
+    const token = await userpassLogin(this.baseURL, RELAYER.username, RELAYER.password)
+    const url = this.baseURL + 'avn-vault/relayer/' + RELAYER.username + '/sign'
     const data = {message: _message}
 
     return await post(url, data, token)

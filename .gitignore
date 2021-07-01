@@ -6,6 +6,8 @@ src/app/config*
 
 src/vault/policies/authority.hcl
 
+src/vault/policies/relayer.hcl
+
 src/vault/plugins/avn-vault
 
 src/vault/files

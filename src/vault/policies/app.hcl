@@ -13,3 +13,7 @@ path "avn-vault/*" {
 path "avn-vault/authority/+/sign" {
   capabilities = [ "deny" ]
 }
+
+path "avn-vault/relayer/+/sign" {
+  capabilities = [ "deny" ]
+}
