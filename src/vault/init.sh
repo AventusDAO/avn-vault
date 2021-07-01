@@ -9,7 +9,7 @@ authority_password="password"
 authority_mnemonic="vehicle cycle cave thumb worry charge social flash mansion clerk film height"
 relayer_username="test_relayer"
 relayer_password="password"
-relayer_seed="save until belt resemble track pair case tent confirm submit rural first"
+relayer_seed="0xd8dff86c8d67a028b1d2f05ea8d841f1ef5482e88c78a9a1e9a50575b44c4962"
 
 
 # vault setup
