@@ -28,7 +28,7 @@ async function main() {
 
   console.log('\nATTEMPT TO SIGN PRIOR TO ANY RELAYER BEING SET'.cyan)
   try {
-    await vault.authoritySign(message)
+    await vault.relayerSign(message)
   } catch (error) {
     console.log(error.red)
   }
@@ -57,10 +57,10 @@ async function main() {
 
   console.log('\nSIGN USING THE RELAYER'.cyan)
   data = await vault.relayerSign(message)
-  console.log('"%s" %s %s', data.message, data.address, data.signature)
+  console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
-  console.log('\nVERIFY THE ECDSA SIGNATURE WITH WEB3 UTILS'.cyan)
-  console.log(ecdsaVerify(data).green)
+  console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
+  console.log((await sr25519Verify(data)).green)
 
   console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED MNEMONIC'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.mnemonic.brightCyan)
   console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.mnemonic))

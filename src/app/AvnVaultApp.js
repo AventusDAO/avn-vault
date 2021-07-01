@@ -81,7 +81,7 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       RELAYER.username = _username
       RELAYER.password = _password
       RELAYER.set = true
-      return res.address
+      return res.publicKey
     }
   }
 
@@ -114,9 +114,9 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       let data = {username: _username, password: _password, policies: 'relayer'}
       await post(usersUrl, data, token)
       data = {mnemonic: _mnemonic}
-      return (await post(relayerUrl, data, token)).address
+      return (await post(relayerUrl, data, token)).publicKey
     } else {
-      return (await get(relayerUrl, token)).address
+      return (await get(relayerUrl, token)).publicKey
     }
   }
 
