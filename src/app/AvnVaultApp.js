@@ -171,9 +171,9 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return (await get(url, token)).seed
   }
 
-  this.getUserPrivateKey = async function(_username) {
+  this.getUserSeed = async function(_username) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const url = this.baseURL + 'avn-vault/user/' + _username
-    return (await get(url, token)).privateKey
+    return (await get(url, token)).seed
   }
 }

@@ -14,6 +14,7 @@ import (
 type UserJSON struct {
 	PublicKey string `json:"publicKey"`
 	PrivateKey [32]byte `json:"privateKey"`
+	Seed string `json:"seed"`
 }
 
 func userPaths(b *PluginBackend) []*framework.Path {
@@ -87,17 +88,21 @@ func readUser(ctx context.Context, req *logical.Request, name string) (*UserJSON
 func (b *PluginBackend) pathUserCreate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	name := data.Get("name").(string)
 
-	priv, pub, err := schnorrkel.GenerateKeypair()
+	msc, err := schnorrkel.GenerateMiniSecretKey()
 	if err != nil {
 		return nil, err
 	}
 
-	pubEncoded := pub.Encode()
+	pubEncoded := msc.Public().Encode()
 	pubHex := "0x"+hex.EncodeToString(pubEncoded[:])
+
+	seedEncoded := msc.Encode()
+	seedHex := "0x"+hex.EncodeToString(seedEncoded[:])
 
 	userJSON := &UserJSON{
 		PublicKey: pubHex,
-		PrivateKey: priv.Encode(),
+		PrivateKey: msc.ExpandEd25519().Encode(),
+		Seed: seedHex,
 	}
 
 	err = b.updateUser(ctx, req, name, userJSON)
@@ -124,6 +129,7 @@ func (b *PluginBackend) pathUserRead(ctx context.Context, req *logical.Request, 
 		Data: map[string]interface{}{
 			"publicKey": userJSON.PublicKey,
 			"privateKey": "0x"+hex.EncodeToString(userJSON.PrivateKey[:]),
+			"seed": userJSON.Seed,
 		},
 	}, nil
 }
