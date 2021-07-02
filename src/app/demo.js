@@ -62,17 +62,22 @@ async function main() {
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
-  console.log('\nGET RELAYER PRIVATE KEY'.cyan, relayer.username.brightMagenta)
-  console.log(await vault.getRelayerPrivateKey())
+  console.log('\nGET RELAYER SEED'.cyan, relayer.username.brightMagenta)
+  console.log(await vault.getRelayerSeed())
 
   console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.seed.brightCyan)
   console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.seed))
 
   console.log('\nSET THE NEW RELAYER AND SIGN AND VERIFY'.cyan)
-  console.log(await vault.setRelayer(new_relayer.username, new_relayer.password))
+  const relayerPubKey = await vault.setRelayer(new_relayer.username, new_relayer.password)
+  console.log(relayerPubKey)
   data = await vault.relayerSign(message)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
-  console.log((await sr25519Verify(data)).green)
+
+  console.log(`\nSigner public key: ${data.publicKey}`)
+  console.log(`Relayer public key: ${relayerPubKey}`)
+  console.log(`\nRelayer seed: ${new_relayer.seed}`)
+  console.log(`Relayer seed (vault): ${await vault.getRelayerSeed()}`)
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   console.log(await vault.createNewUser(user.username))

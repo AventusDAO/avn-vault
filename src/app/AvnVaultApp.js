@@ -85,7 +85,6 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     }
   }
 
-
   this.createNewAuthority = async function(_username, _password, _mnemonic) {
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
 
@@ -162,14 +161,14 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
     return await post(url, data, token)
   }
 
-  this.getRelayerPrivateKey = async function() {
+  this.getRelayerSeed = async function() {
     if (!RELAYER.set) {
       throw 'Vault - call setRelayer to assign a relayer'
     }
 
     const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
     const url = this.baseURL + 'avn-vault/relayer/' + RELAYER.username
-    return (await get(url, token)).privateKey
+    return (await get(url, token)).seed
   }
 
   this.getUserPrivateKey = async function(_username) {

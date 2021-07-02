@@ -14,6 +14,7 @@ import (
 type RelayerJSON struct {
 	PublicKey string `json:"publicKey"`
 	PrivateKey [32]byte `json:"privateKey"`
+	Seed string `json:"seed"`
 }
 
 func relayerPaths(b *PluginBackend) []*framework.Path {
@@ -115,6 +116,7 @@ func (b *PluginBackend) pathRelayerCreate(ctx context.Context, req *logical.Requ
 	relayerJSON := &RelayerJSON{
 		PublicKey: pubHex,
 		PrivateKey: priv.Encode(),
+		Seed: seed,
 	}
 
 	err = b.updateRelayer(ctx, req, name, relayerJSON)
@@ -141,6 +143,7 @@ func (b *PluginBackend) pathRelayerRead(ctx context.Context, req *logical.Reques
 		Data: map[string]interface{}{
 			"publicKey": relayerJSON.PublicKey,
 			"privateKey": "0x"+hex.EncodeToString(relayerJSON.PrivateKey[:]),
+			"seed": relayerJSON.Seed,
 		},
 	}, nil
 }
