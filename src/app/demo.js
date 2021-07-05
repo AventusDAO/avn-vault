@@ -3,6 +3,8 @@ const config = require('./config.json')
 const Accounts = require('web3-eth-accounts')
 const accounts = new Accounts('ws://localhost:8546')
 const crypto = require('@polkadot/util-crypto')
+const {Keyring} = require('@polkadot/keyring');
+const { u8aToHex } = require('@polkadot/util');
 const colors = require('colors')
 const fs = require('fs')
 
@@ -62,20 +64,34 @@ async function main() {
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
-  console.log('\nGET RELAYER PRIVATE KEY'.cyan, relayer.username.brightMagenta)
-  console.log(await vault.getRelayerPrivateKey())
+  console.log('\nGET RELAYER SEED'.cyan, relayer.username.brightMagenta)
+  console.log(await vault.getRelayerSeed())
 
   console.log('\nCREATE A NEW RELAYER PASSING USERNAME, PASSWORD AND SEED'.cyan, new_relayer.username.brightMagenta, new_relayer.password.brightMagenta, new_relayer.seed.brightCyan)
   console.log(await vault.createNewRelayer(new_relayer.username, new_relayer.password, new_relayer.seed))
 
   console.log('\nSET THE NEW RELAYER AND SIGN AND VERIFY'.cyan)
-  console.log(await vault.setRelayer(new_relayer.username, new_relayer.password))
+  const relayerPubKey = await vault.setRelayer(new_relayer.username, new_relayer.password)
+  console.log(relayerPubKey)
   data = await vault.relayerSign(message)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
-  console.log((await sr25519Verify(data)).green)
+
+  console.log('\nCHECKING RELAYER ACCOUNT SETUP'.cyan, user.username.brightMagenta, new_relayer.seed)
+  const vaultRelayerSeed = await vault.getRelayerSeed();
+  const substrateRelayerAccount = await substrateAccount(vaultRelayerSeed);
+  console.log(`Relayer public key (Vault): ${relayerPubKey}`)
+  console.log(`Relayer public key (Substrate): ${u8aToHex(substrateRelayerAccount.publicKey)}`)
+  console.log(`\nRelayer seed: ${new_relayer.seed}`)
+  console.log(`Relayer seed (vault): ${vaultRelayerSeed}`)
+  if (u8aToHex(substrateRelayerAccount.publicKey) !== relayerPubKey || vaultRelayerSeed !== new_relayer.seed) {
+    console.log("Relayer account setup check failed".red)
+  } else {
+    console.log("Relayer account setup check passed".green)
+  }
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
-  console.log(await vault.createNewUser(user.username))
+  const newUserPublicKey = await vault.createNewUser(user.username);
+  console.log(newUserPublicKey)
 
   console.log('\nUSER SIGN USING USERNAME'.cyan, user.username.brightMagenta)
   data = await vault.userSign(message, user.username)
@@ -84,8 +100,20 @@ async function main() {
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
   console.log((await sr25519Verify(data)).green)
 
-  console.log('\nGET USER PRIVATE KEY'.cyan, user.username.brightMagenta)
-  console.log(await vault.getUserPrivateKey(user.username))
+  console.log('\nGET USER SEED'.cyan, user.username.brightMagenta)
+  const userSeed = await vault.getUserSeed(user.username);
+  console.log(userSeed)
+
+  const substrateUser = await substrateAccount(userSeed);
+  console.log('\nCHECKING USER ACCOUNT SETUP'.cyan, user.username.brightMagenta, userSeed)
+  console.log(`Substrate public key from seed: ${u8aToHex(substrateUser.publicKey)}`)
+  console.log(`Vault generated public key: ${newUserPublicKey}`)
+
+  if (u8aToHex(substrateUser.publicKey) !== newUserPublicKey) {
+      console.log("User account setup check failed".red)
+  } else {
+    console.log("User account setup check passed".green)
+  }
 
   console.log()
   process.exit(0);
@@ -104,6 +132,12 @@ async function sr25519Verify(_data) {
     return 'Verification Passed'
   else
     return 'Verification Failed'
+}
+
+async function substrateAccount(seed) {
+    await crypto.cryptoWaitReady()
+    const keyring = new Keyring({ type: 'sr25519' });
+    return await keyring.addFromUri(seed);
 }
 
 if (require.main === module) main();
