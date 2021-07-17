@@ -1,8 +1,8 @@
-version: "3.2"
+version: "3.6"
 
 services:
   vault-dev:
-    image: vault:latest
+    image: avn-vault:latest
     build: ./src/vault
     restart: on-failure
     tty: true
@@ -13,6 +13,12 @@ services:
     environment:
       VAULT_ADDR: "http://0.0.0.0:8200"
       VAULT_DEV_ROOT_TOKEN_ID: "root"
+    command:
+      - '-dev'
+      - '-dev-root-token-id=root'
+      - '-config=/vault/configs/docker.hcl'
+      - '-dev-listen-address=0.0.0.0:8200'
+      - '-log-level=trace'
     ports:
       - 8200:8200
     networks:

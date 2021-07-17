@@ -27,8 +27,16 @@ sudo make dev
 ```
 
 ## Docker
+### Install Docker engine or Docker Desktop
+ - https://docs.docker.com/engine/install/
+ - https://docs.docker.com/engine/install/linux-postinstall/
+
+### Multi stage builds
+ - https://docs.docker.com/develop/develop-images/multistage-build/
+
+To build & initialize the image run:
 ```
-sudo make docker
+make docker
 ```
 
 ## Production
