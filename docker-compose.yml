@@ -21,6 +21,9 @@ services:
       - '-log-level=trace'
     ports:
       - 8200:8200
+    volumes:
+      - vault-data-storage:/mnt/vault/data/
+
     networks:
       - vault
 
@@ -41,3 +44,6 @@ services:
 networks:
   vault:
     driver: bridge
+
+volumes:
+  vault-data-storage:

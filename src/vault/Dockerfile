@@ -16,4 +16,6 @@ COPY configs/docker.hcl /vault/configs/docker.hcl
 
 RUN chown -R vault.vault /vault && chmod -R 777 /vault/plugins
 
+RUN vault --version
+
 ENTRYPOINT ["vault", "server"]
