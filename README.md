@@ -38,6 +38,9 @@ To build & initialize the image run:
 ```
 make docker
 ```
+Access the vault-ui from http://localhost:8200/ui/
+
+For dev deployments sign in with Token method and `root` as the token value
 
 ## Production
 ```
