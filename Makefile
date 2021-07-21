@@ -20,11 +20,7 @@ start-prod:	stop-prod	build-prod
 	@cd src/vault && vault server -config=configs/prod.hcl 2>/dev/null &
 
 
-build-docker:
-	@cd src/vault && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -a -o plugins/avn-vault
-
-
-start-docker:	build-docker
+start-docker:
 	@sh docker/start
 
 

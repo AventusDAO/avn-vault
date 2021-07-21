@@ -27,9 +27,20 @@ sudo make dev
 ```
 
 ## Docker
+### Install Docker engine or Docker Desktop
+ - https://docs.docker.com/engine/install/
+ - https://docs.docker.com/engine/install/linux-postinstall/
+
+### Multi stage builds
+ - https://docs.docker.com/develop/develop-images/multistage-build/
+
+To build & initialize the image run:
 ```
-sudo make docker
+make docker
 ```
+Access the vault-ui from http://localhost:8200/ui/
+
+For dev deployments sign in with Token method and `root` as the token value
 
 ## Production
 ```
