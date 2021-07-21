@@ -8,8 +8,6 @@ services:
     tty: true
     cap_add:
       - IPC_LOCK
-    volumes:
-      - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     environment:
       VAULT_ADDR: "http://0.0.0.0:8200"
     command:
@@ -22,7 +20,7 @@ services:
       - 8200:8200
     volumes:
       - vault-data-storage:/mnt/vault/data/
-
+      - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     networks:
       - vault
 
