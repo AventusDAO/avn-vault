@@ -12,7 +12,6 @@ services:
       - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     environment:
       VAULT_ADDR: "http://0.0.0.0:8200"
-      VAULT_DEV_ROOT_TOKEN_ID: "root"
     command:
       - '-dev'
       - '-dev-root-token-id=root'
