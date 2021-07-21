@@ -1,0 +1,25 @@
+version: "3.6"
+
+services:
+  vault-dev:
+    command:
+      - '-config=/vault/configs/prod.hcl'
+      - '-log-level=trace'
+    volumes:
+      - ./src/vault/configs/prod.hcl/:/vault/configs/prod.hcl:ro
+      - ./src/vault/configs/tls_cert/vault.key:/etc/certs/vault.key:ro
+      - ./src/vault/configs/tls_cert/vault.crt:/etc/certs/vault.crt:ro
+    networks:
+      vault:
+        aliases:
+          - internal.avn-vault.aventus.io
+
+  vault-dev-init:
+    volumes:
+      - ./src/vault/init-prod.sh:/vault/init-prod.sh
+    command: "sh init-prod.sh https://internal.avn-vault.aventus.io:8200 /vault/app"
+
+networks:
+  vault:
+    driver: bridge
+
