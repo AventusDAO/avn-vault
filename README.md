@@ -75,7 +75,7 @@ tls_disable = true
 
 ### Generation of self-signed certificate
 
-**importnat note:** Self signed certificates need to be installed on all clients that send request to the server.
+**important note:** Self signed certificates need to be installed on all clients that send requests to the server.
 
 After generating the certificate, uncomment these lines from the init container [Dockerfile](src/Dockerfile)
 ```
@@ -115,5 +115,4 @@ If you want to access the vault server from your browser or send request from yo
 ```
 127.0.0.1       localhost internal.avn-vault.aventus.io
 ```
-
 
