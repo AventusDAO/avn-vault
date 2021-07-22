@@ -2,6 +2,9 @@ version: "3.6"
 
 services:
   vault-dev:
+    environment:
+      VAULT_ADDR: "http://0.0.0.0:8200"
+      VAULT_API_ADDR: "https://internal.avn-vault.aventus.io:8200"
     command:
       - '-config=/vault/configs/prod.hcl'
       - '-log-level=trace'
