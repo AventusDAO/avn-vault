@@ -8,8 +8,8 @@ listener "tcp" {
 
 ui = true
 
-backend "file" {
-    path = "files"
+storage "file" {
+  path = "/mnt/vault/data"
 }
 
 default_lease_ttl = "15m"
