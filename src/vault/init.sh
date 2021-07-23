@@ -84,7 +84,7 @@ curl -s\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
-    -X POST \
+
     -d '{"type": "userpass"}' \
     $vault_api_url/sys/auth/userpass
 
