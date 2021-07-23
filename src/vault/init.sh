@@ -170,12 +170,11 @@ curl -s\
     -d "$relayer_sr25519_data" \
     $vault_api_url/avn-vault/relayer/$relayer_username > /dev/null
 
-localhost_url="http://127.0.0.1:8200/v1/"
 # config output
 echo "* writing json and yaml configs"
-jq -n --arg u $localhost_url --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_api_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > ${config_output}/config.json
+jq -n --arg u $vault_api_url/ --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_api_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > ${config_output}/config.json
 cat > ${config_output}/config.yaml << EOF
-vault_api_url: $localhost_url
+vault_api_url: $vault_api_url/
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id
 authority_username: $authority_username

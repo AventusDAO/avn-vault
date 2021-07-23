@@ -31,14 +31,8 @@ echo "* Setting root & unseal tokens from init output"
 VAULT_TOKEN=$(cat ${config_output}/init.json | jq .root_token | tr -d '"')
 UNSEAL_KEY=$(cat ${config_output}/init.json | jq .keys | jq .[0])
 
-echo "* Unsealing vault..."
-vault_config=$(curl -s --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
-
-if [ "$print_sensitive_data_to_output" = true ] ; then
-    echo -e "\e[33m------------\e[0m"
-    echo ${vault_config} | jq
-    echo -e "\e[33m------------\e[0m"
-fi
+export UNSEAL_KEY
+sh ./init-unseal.sh
 
 export vault_root_token=$VAULT_TOKEN
 sh ./init.sh

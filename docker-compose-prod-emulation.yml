@@ -22,4 +22,5 @@ services:
       - vault_prod_emulation.env
     volumes:
       - ./src/vault/init-prod.sh:/vault/init-prod.sh
+      - ./src/vault/init-unseal.sh:/vault/init-unseal.sh
     command: "sh init-prod.sh"
