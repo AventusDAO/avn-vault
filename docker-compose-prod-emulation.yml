@@ -18,7 +18,9 @@ services:
           - internal.avn-vault.aventus.io
 
   vault-dev-init:
+    env_file:
+      - vault_prod_emulation.env
     volumes:
       - ./src/vault/init-prod.sh:/vault/init-prod.sh
-    command: "sh init-prod.sh https://internal.avn-vault.aventus.io:8200 /vault/app"
+    command: "sh init-prod.sh"
 

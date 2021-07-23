@@ -26,15 +26,14 @@ services:
 
   vault-dev-init:
     build: ./src
-    environment:
-      VAULT_ADDR: http://vault-dev:8200
-      VAULT_TOKEN: "root"
+    env_file:
+      - vault_dev.env
     restart: "on-failure"
     volumes:
       - ./src/app:/vault/app
     depends_on:
       - vault-dev
-    command: "sh init.sh http://vault-dev:8200 /vault/app root"
+    command: "sh init.sh"
     networks:
       - vault
 

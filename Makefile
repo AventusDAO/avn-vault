@@ -34,7 +34,7 @@ stop-prod:	stop-docker
 
 
 dev:	stop-docker	start-dev
-	@cd src/vault && sh init.sh http://127.0.0.1:8200 ../app root
+	@cd src/vault && sh init.sh vault_dev.env
 
 
 docker:	stop-docker	start-docker
@@ -42,7 +42,7 @@ docker:	stop-docker	start-docker
 docker-prod:	stop-docker	start-prod-docker
 
 prod:	start-prod
-	@sleep 3 && cd src/vault && sh init-prod.sh http://127.0.0.1:8200 ../app
+	@sleep 3 && cd src/vault && sh init-prod.sh vault_prod_emulation.env
 
 
 demo:
