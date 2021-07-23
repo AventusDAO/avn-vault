@@ -23,10 +23,11 @@ start-prod:	stop-prod	build-prod
 start-docker:
 	@sh docker/start
 
+start-prod-docker:
+	docker-compose -f docker-compose.yml -f docker-compose-prod-emulation.yml up --build -d
 
-stop-docker:	stop
-	@sh docker/stop
-
+stop-docker:
+	@sh docker/stop -v
 
 stop-prod:	stop-docker
 	@rm -rf src/vault/files
@@ -38,6 +39,7 @@ dev:	stop-docker	start-dev
 
 docker:	stop-docker	start-docker
 
+docker-prod:	stop-docker	start-prod-docker
 
 prod:	start-prod
 	@sleep 3 && cd src/vault && sh init-prod.sh http://127.0.0.1:8200 ../app

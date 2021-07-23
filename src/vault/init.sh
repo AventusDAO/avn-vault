@@ -1,7 +1,6 @@
 #!/bin/bash
 
 # setup vars
-localhost_url="http://127.0.0.1:8200/v1/"
 vault_root_token="$3"
 vault_url="$1/v1"
 authority_username="test_authority"
@@ -172,9 +171,9 @@ curl \
 
 # config output
 echo "writing json and yaml configs"
-jq -n --arg u $localhost_url --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > $2/config.json
+jq -n --arg u $vault_url --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > $2/config.json
 cat > $2/config.yaml << EOF
-vault_url: $localhost_url
+vault_url: $vault_url
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id
 authority_username: $authority_username
