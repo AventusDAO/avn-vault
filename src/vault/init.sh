@@ -16,7 +16,7 @@ set -e
 echo "* Registering avn-vault plugin"
 SHA256=$(sha256sum ./plugins/avn-vault | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"command": "avn-vault", "sha256": $s}')
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X PUT \
@@ -25,7 +25,7 @@ curl -s\
 
 
 echo "* Enabling avn-vault plugin"
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
@@ -34,7 +34,7 @@ curl -s\
 
 
 echo "* Enabling vault approle auth method"
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
     -d '{"type": "approle"}' \
@@ -43,7 +43,7 @@ curl -s\
 
 echo "* Adding app policy"
 app_policy=$(jq -Rs '{ "policy": . }' ./policies/app.hcl)
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -53,7 +53,7 @@ curl -s\
 
 
 echo "* Creating 'avn-vault-app' approle"
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -63,7 +63,7 @@ curl -s\
 
 
 echo "* Getting 'avn-vault-app' role_id"
-app_role_id=$(curl -s\
+app_role_id=$(curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X GET \
@@ -71,7 +71,7 @@ app_role_id=$(curl -s\
 
 
 echo "* Getting 'avn-vault-app' secret_id"
-app_secret_id=$(curl -s\
+app_secret_id=$(curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -X POST \
@@ -80,17 +80,16 @@ app_secret_id=$(curl -s\
 
 
 echo "* Enabling vault userpass auth method"
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
-
     -d '{"type": "userpass"}' \
     $vault_api_url/sys/auth/userpass
 
 
 echo "* Injecting user identity macro into authority policy path"
-userpass_accessor="$(curl -s -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
+userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
 cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -100,7 +99,7 @@ EOF
 
 echo "* Adding authority policy"
 authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -110,7 +109,7 @@ curl -s\
 
 echo "* Creating new vault user: '$authority_username'"
 authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -121,7 +120,7 @@ curl -s\
 
 echo "* Creating new avn-vault account for '$authority_username' from mnemonic"
 authority_ecdsa_data=$(jq -n --arg n $authority_username --arg m "$authority_mnemonic" '{"name": $n, "mnemonic": $m}')
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -131,7 +130,7 @@ curl -s\
 
 
 echo "* Injecting user identity macro into relayer policy path"
-userpass_accessor="$(curl -s -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
+userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
 cat > ./policies/relayer.hcl << EOF
 path "avn-vault/relayer/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
   capabilities = ["create", "update"]
@@ -141,7 +140,7 @@ EOF
 
 echo "* Adding relayer policy"
 relayer_policy=$(jq -Rs '{ "policy": . }' ./policies/relayer.hcl)
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -151,7 +150,7 @@ curl -s\
 
 echo "* Creating new vault user: '$relayer_username'"
 relayer_user_data=$(jq -n --arg t "userpass" --arg u $relayer_username --arg p $relayer_password --arg a "relayer" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \
@@ -162,7 +161,7 @@ curl -s\
 
 echo "* Creating new avn-vault account for '$relayer_username' from seed"
 relayer_sr25519_data=$(jq -n --arg n $relayer_username --arg s "$relayer_seed" '{"name": $n, "seed": $s}')
-curl -s\
+curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
     -H "Content-type: application/json" \

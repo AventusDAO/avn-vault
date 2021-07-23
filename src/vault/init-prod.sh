@@ -18,7 +18,7 @@ set -e
 # - https://www.vaultproject.io/api/system/init#root_token_pgp_key
 
 echo "* Sending initialising request to vault server"
-curl -s --request POST --data '{"secret_shares": 1, "secret_threshold": 1}' ${vault_api_url}/sys/init > ${config_output}/init.json
+curl ${curl_args} --request POST --data '{"secret_shares": 1, "secret_threshold": 1}' ${vault_api_url}/sys/init > ${config_output}/init.json
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
     echo -e "\e[33m------------\e[0m"

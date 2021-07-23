@@ -12,7 +12,7 @@ function cleanup {
 trap cleanup EXIT
 
 echo "* Unsealing vault..."
-vault_config=$(curl -s --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
+vault_config=$(curl ${curl_args} --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
     echo -e "\e[33m------------\e[0m"
