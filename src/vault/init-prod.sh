@@ -21,9 +21,9 @@ echo "* Sending initialising request to vault server"
 curl -s --request POST --data '{"secret_shares": 1, "secret_threshold": 1}' ${vault_api_url}/sys/init > ${config_output}/init.json
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
     cat ${config_output}/init.json | jq
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
 fi
 
 # TODO Decrypt the GPG values
@@ -35,9 +35,9 @@ echo "* Unsealing vault..."
 vault_config=$(curl -s --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
     echo ${vault_config} | jq
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
 fi
 
 export vault_root_token=$VAULT_TOKEN

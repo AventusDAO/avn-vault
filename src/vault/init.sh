@@ -185,9 +185,9 @@ relayer_password: $relayer_password
 EOF
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
     cat ${config_output}/config.yaml
-    echo "------------"
+    echo -e "\e[33m------------\e[0m"
 fi
 
-echo "\e[31mYOU SHOULD REVOKE ROOT POWERS AFTER SETUP!\e[0m"
+echo -e "\e[31mYOU SHOULD REVOKE ROOT POWERS AFTER SETUP!\e[0m"

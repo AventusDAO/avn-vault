@@ -23,4 +23,3 @@ services:
     volumes:
       - ./src/vault/init-prod.sh:/vault/init-prod.sh
     command: "sh init-prod.sh"
-
