@@ -10,8 +10,8 @@ services:
       - '-log-level=trace'
     volumes:
       - ./src/vault/configs/prod.hcl/:/vault/configs/prod.hcl:ro
-      - ./src/vault/configs/tls_cert/vault.key:/etc/certs/vault.key:ro
-      - ./src/vault/configs/tls_cert/vault.crt:/etc/certs/vault.crt:ro
+      - ./src/vault/configs/tls_cert/vault.key:/vault/certs/vault.key:ro
+      - ./src/vault/configs/tls_cert/vault.crt:/vault/certs/vault.crt:ro
     networks:
       vault:
         aliases:
