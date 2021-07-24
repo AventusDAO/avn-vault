@@ -57,11 +57,12 @@ jobs:
     - uses: shrink/actions-docker-extract@v1
       with:
         image: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY_PREFIX }}/avn-vault:${GITHUB_SHA::8}
-        path: /vault/plugins/avn-vault
+        path: vault/plugins/.
     - name: Upload avn-vault artifact
       uses: actions/upload-artifact@v2
       with:
-        path: ${{ steps.extract.outputs.destination }}
+        # path: ${{ steps.extract.outputs.destination }}/avn-vault
+        path: .extracted*/avn-vault
         name: avn-vault
 
     # TODO have here or on seperate pipeline
