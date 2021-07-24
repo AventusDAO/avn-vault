@@ -43,7 +43,7 @@ jobs:
       # save registry URL in env
     - run: echo "ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}" >> $GITHUB_ENV
 
-    - name: Build and push Docker image - avn-nft-backend
+    - name: Build and push Docker image - avn-vault
       uses: whoan/docker-build-with-cache-action@v5
       env:
         SHORT_IMAGE_NAME: avn-vault
@@ -55,34 +55,40 @@ jobs:
         context: ./src/vault
         build_extra_args: --compress=true
     - uses: shrink/actions-docker-extract@v1
+      if: startsWith(github.ref, 'refs/tags/')
+      id: extract
       with:
         image: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY_PREFIX }}/avn-vault:${GITHUB_SHA::8}
         path: vault/plugins/.
     - name: Upload avn-vault artifact
+      if: startsWith(github.ref, 'refs/tags/')
       uses: actions/upload-artifact@v2
       with:
-        # path: ${{ steps.extract.outputs.destination }}/avn-vault
-        path: .extracted*/avn-vault
+        # TODO review why the output variable is not set
+        path: ${{ steps.extract.outputs.destination }}/avn-vault
+        # path: .extracted*/avn-vault
         name: avn-vault
 
-    # TODO have here or on seperate pipeline
-    # release:
-    # runs-on: ubuntu-latest
-    # needs: [build]
-    # if: startsWith(github.ref, 'refs/tags/v')
-    # steps:
-    # - name: get avn-vault artifact
-    #   uses: actions/download-artifact@v2
-    #   with:
-    #     name: avn-vault
-    #     path: binaries/
-    # - name: Upload Release Asset - avn-vault
-    #   id: upload-avn-vault
-    #   uses: actions/upload-release-asset@v1
-    #   env:
-    #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    #   with:
-    #     upload_url: ${{ steps.create_avn_release.outputs.upload_url }}
-    #     asset_path: binaries/avn-vault
-    #     asset_name: avn-vault
-    #     asset_content_type: application/zip
+  release-docker-image:
+    runs-on: ubuntu-20.04
+    needs: [build]
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+    - name: Get release information
+      continue-on-error: true
+      id: get_release
+      uses: bruceadams/get-release@v1.2.2
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Upload Release Asset - avn-vault
+      id: upload-avn-vault
+      uses: actions/upload-release-asset@v1
+      continue-on-error: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.get_release.outputs.upload_url }}
+        asset_path: binaries/avn-vault
+        asset_name: avn-vault
+        asset_content_type: application/zip
