@@ -19,7 +19,7 @@ services:
     ports:
       - 8200:8200
     volumes:
-      - vault-data-storage:/mnt/vault/data/
+      - vault-data-storage:/vault/data/
       - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     networks:
       - vault

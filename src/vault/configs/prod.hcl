@@ -9,7 +9,7 @@ listener "tcp" {
 ui = true
 
 storage "file" {
-  path = "/mnt/vault/data"
+  path = "/vault/data"
 }
 
 default_lease_ttl = "15m"
