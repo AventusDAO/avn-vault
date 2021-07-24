@@ -56,7 +56,7 @@ jobs:
         build_extra_args: --compress=true
     - uses: shrink/actions-docker-extract@v1
       with:
-        image: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY_PREFIX }}/${{ env.SHORT_IMAGE_NAME }}:${GITHUB_SHA::8}
+        image: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY_PREFIX }}/avn-vault:${GITHUB_SHA::8}
         path: /vault/plugins/avn-vault
     - name: Upload avn-vault artifact
       uses: actions/upload-artifact@v2
