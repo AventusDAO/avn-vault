@@ -65,9 +65,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       uses: actions/upload-artifact@v2
       with:
-        # TODO review why the output variable is not set
         path: ${{ steps.extract.outputs.destination }}/avn-vault
-        # path: .extracted*/avn-vault
         name: avn-vault
 
   release-docker-image:
