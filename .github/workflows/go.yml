@@ -2,7 +2,8 @@ name: Build and push Docker images
 
 on:
   push:
-    branches: [ main, SYS-1110-implement-ci-pipeline ]
+    branches: [ main ]
+    tags: ['*']
   workflow_dispatch:
 
 env:
