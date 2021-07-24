@@ -55,13 +55,13 @@ jobs:
         context: ./src/vault
         build_extra_args: --compress=true
     - uses: shrink/actions-docker-extract@v1
-      # if: startsWith(github.ref, 'refs/tags/')
+      if: startsWith(github.ref, 'refs/tags/')
       id: extract
       with:
         image: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY_PREFIX }}/avn-vault:${GITHUB_SHA::8}
         path: vault/plugins/.
     - name: Upload avn-vault artifact
-      # if: startsWith(github.ref, 'refs/tags/')
+      if: startsWith(github.ref, 'refs/tags/')
       uses: actions/upload-artifact@v2
       with:
         # TODO review why the output variable is not set
