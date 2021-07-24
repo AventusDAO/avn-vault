@@ -81,7 +81,11 @@ jobs:
       uses: bruceadams/get-release@v1.2.2
       env:
         GITHUB_TOKEN: ${{ github.token }}
-
+    - name: get avn-vault artifact
+      uses: actions/download-artifact@v2
+      with:
+        name: avn-vault
+        path: binaries/
     - name: Upload Release Asset - avn-vault
       id: upload-avn-vault
       uses: actions/upload-release-asset@v1
