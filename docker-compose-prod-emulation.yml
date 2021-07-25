@@ -7,7 +7,6 @@ services:
       VAULT_API_ADDR: "https://internal.avn-vault.aventus.io:8200"
     command:
       - '-config=/vault/configs/prod.hcl'
-      - '-log-level=trace'
     volumes:
       - ./src/vault/configs/prod.hcl/:/vault/configs/prod.hcl:ro
       - ./src/vault/configs/tls_cert/vault.key:/vault/certs/vault.key:ro
