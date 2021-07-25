@@ -1,2 +1,3 @@
 plugins/avn-vault/
 configs/tls_cert/**
+*.sh

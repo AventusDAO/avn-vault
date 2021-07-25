@@ -22,4 +22,5 @@ services:
     volumes:
       - ./src/vault/init-prod.sh:/vault/init-prod.sh
       - ./src/vault/init-unseal.sh:/vault/init-unseal.sh
+      - ./src/vault/init-vault.sh:/vault/init-vault.sh
     command: "sh init-prod.sh"

@@ -11,6 +11,13 @@ function cleanup {
 
 trap cleanup EXIT
 
+# Check if vault is sealed
+vault_sealed=$(curl -s ${vault_api_url}/sys/health | jq .sealed)
+if [ "$vault_sealed" = false ] ; then
+    echo -e "\e[33mVault is already unsealed. Skip step.\e[0m"
+    exit
+fi
+
 echo "* Unsealing vault..."
 vault_config=$(curl ${curl_args} --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
 
