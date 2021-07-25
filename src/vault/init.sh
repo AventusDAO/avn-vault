@@ -14,7 +14,7 @@ trap cleanup EXIT
 set -e
 # vault setup
 echo "* Registering avn-vault plugin"
-SHA256=$(sha256sum ./plugins/avn-vault | cut -d ' ' -f1)
+SHA256=$(sha256sum ${avn_vault_path} | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"command": "avn-vault", "sha256": $s}')
 curl ${curl_args}\
     -H "X-Vault-Request: true" \
