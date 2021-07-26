@@ -17,7 +17,7 @@ const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39b
 
 async function main() {
   console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
-  const vault = new Vault(config.vault_url, config.app_role_id, config.app_secret_id)
+  const vault = new Vault(config.vault_api_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
 
 

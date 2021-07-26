@@ -1,14 +1,38 @@
 #!/bin/bash
 
-curl --request POST --data '{"secret_shares": 1, "secret_threshold": 1}' $1/v1/sys/init > init.json
+if [ "$#" -eq 1 ]; then
+    echo "Sourcing environment variables from $1"
+    source $1
+fi
 
-VAULT_TOKEN=$(cat init.json | jq .root_token | tr -d '"')
-UNSEAL_KEY=$(cat init.json | jq .keys | jq .[0])
-rm init.json
+function cleanup {
+    unset UNSEAL_KEY
+    unset VAULT_TOKEN
+}
 
-echo "unsealing vault..."
-curl --request POST --data '{"key": '${UNSEAL_KEY}'}' $1/v1/sys/unseal
+trap cleanup EXIT
 
-echo "ROOT_TOKEN: $VAULT_TOKEN"
+set -e
+# TODO -- Encrypt the values of unseal and root in the response.
+# - https://www.vaultproject.io/api/system/init#pgp_keys
+# - https://www.vaultproject.io/api/system/init#root_token_pgp_key
 
-sh ./init.sh $1 $2 $VAULT_TOKEN
+echo "* Sending initialising request to vault server"
+curl ${curl_args} --request POST --data '{"secret_shares": 1, "secret_threshold": 1}' ${vault_api_url}/sys/init > ${config_output}/init.json
+
+if [ "$print_sensitive_data_to_output" = true ] ; then
+    echo -e "\e[33m------------\e[0m"
+    cat ${config_output}/init.json | jq
+    echo -e "\e[33m------------\e[0m"
+fi
+
+# TODO Decrypt the GPG values
+echo "* Setting root & unseal tokens from init output"
+VAULT_TOKEN=$(cat ${config_output}/init.json | jq .root_token | tr -d '"')
+UNSEAL_KEY=$(cat ${config_output}/init.json | jq .keys | jq .[0])
+
+export UNSEAL_KEY
+sh ./init-unseal.sh
+
+export vault_root_token=$VAULT_TOKEN
+sh ./init.sh

@@ -2,18 +2,20 @@
 listener "tcp" {
     address = "0.0.0.0:8200"
     tls_min_version = "tls12"
-    tls_cert_file = "/etc/certs/vault.crt"
-    tls_key_file  = "/etc/certs/vault.key"
+    tls_cert_file = "/vault/certs/vault.crt"
+    tls_key_file  = "/vault/certs/vault.key"
 }
 
 ui = true
 
 storage "file" {
-  path = "/mnt/vault/data"
+  path = "/vault/data"
 }
 
 default_lease_ttl = "15m"
 max_lease_ttl = "1h"
+
+log_level = "trace"
 
 # api_addr needs to be set to register a plugin. Without TLS that can be http://127.0.0.1:8200
 # when using TLS it should be the full url of the server, for example https://internal.avn-vault.aventus.io:8200

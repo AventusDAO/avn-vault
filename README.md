@@ -65,8 +65,8 @@ If you wish to disable it, remove these lines in the [production configuration](
 
 ```
     tls_min_version = "tls12"
-    tls_cert_file = "/etc/certs/vault.crt"
-    tls_key_file  = "/etc/certs/vault.key"
+    tls_cert_file = "/vault/certs/vault.crt"
+    tls_key_file  = "/vault/certs/vault.key"
 ```
 and replace with
 ```
@@ -115,4 +115,3 @@ If you want to access the vault server from your browser or send request from yo
 ```
 127.0.0.1       localhost internal.avn-vault.aventus.io
 ```
-
