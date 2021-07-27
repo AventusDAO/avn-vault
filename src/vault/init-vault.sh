@@ -18,6 +18,8 @@ fi
 if [[ -n "${gpg_key+x}" ]]; then
   echo "Found GPG key. Encrypting root and unseal keys with it"
   init_gpg_encryption_params='"pgp_keys":["'${gpg_key}'"],"root_token_pgp_key":"'${gpg_key}'",'
+else
+  echo "No GPG key found. No encryption will be applied to root and unseal keys."
 fi
 
 # TODO consider having more than one secret_shares
