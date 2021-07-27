@@ -6,7 +6,7 @@ if [ "$#" -eq 1 ]; then
 fi
 
 function cleanup {
-    unset VAULT_TOKEN
+    unset vault_root_token
 }
 
 trap cleanup EXIT
