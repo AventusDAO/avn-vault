@@ -4,13 +4,13 @@ Node modules
 npm install
 ```
 Vault
-```
+```shell
 curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
 sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main"
 sudo apt-get update && sudo apt-get install vault
 ```
 Golang
-```
+```shell
 sudo add-apt-repository ppa:longsleep/golang-backports
 sudo apt update
 sudo apt install golang-go
@@ -38,7 +38,8 @@ To build & initialize the image run:
 ```
 make docker
 ```
-Access the vault-ui from http://localhost:8200/ui/
+## vault-ui
+After running an instance of vault, locally or via docker, you can access the vault-ui from http://localhost:8200/ui/
 
 For dev deployments sign in with Token method and `root` as the token value
 
@@ -47,21 +48,108 @@ Runs AvnVaultApp demo against any above setup:
 ```
 make demo
 ```
+## Initialization Scripts
+All initialization scripts take a single optional parameter as input, an .env file that specifies some environment variables. The scripts expect the environment variables to already be defined in the environment or provide a .env file that defines them.
+### [init-vault.sh](src/vault/init-vault.sh)
+This script initializes a new instance of vault. When running vault into dev mode, you don't have to run this as the vault instance gets automatically initialized. On all other instances, this needs to be run only one.
 
-## Production
+Official documentation:
+- https://www.vaultproject.io/docs/commands/operator/init
+- https://www.vaultproject.io/docs/commands/operator/init#common-options
+
+The init script will check if the server is initialized before performing the operation. Upon succesful run, a file will be created with the init information in `${config_output}/init.json`. This file contains the root & unseal tokens which are needed for follow up operations. By default the values of these tokens are not encrypted or protected. If the `gpg_key` environment variable is set with a GPG public key, then the token values in the response will be encrypted. See the `common-options` link from vault provided for further information.
+
+Sample response:
+```json
+{
+  "keys": [
+    "..."
+  ],
+  "keys_base64": [
+    "..."
+  ],
+  "root_token": "..."
+}
+
 ```
+
+### [init-unseal.sh](src/vault/init-unseal.sh)
+
+The unseal script unseals a running instance of vault.
+Official documentation:
+- https://www.vaultproject.io/docs/concepts/seal
+
+Upon startup, vault is sealed. The `init-unseal.sh` script will unseal the vault using the value from the `UNSEAL_KEY` environment variable. The script will check if the vault instance is sealed, before attempting to unseal.
+
+### [init.sh](src/vault/init.sh)
+
+This script will initialize the vault instance with the roles, policies and authorities needed and will also register the avn-vault plugin. It requires the `vault_root_token` variable to be set with the root token crated during the vault initialization.
+
+This script needs to be run on all installations, only once after the vault is initialized and unsealed.
+
+### [init-prod.sh](src/vault/init-prod.sh)
+
+A script to create a production level vault setup. It will attempt to run the above scripts in this order: 
+- init-vault.sh
+- init-unseal.sh
+- init.sh
+
+The script will set the unseal and root token variables where needed before calling the scripts.
+If `gpg_key` is provided then it will stop after init-vault step and the user needs to decrypt the information and call the rest of the scripts manually.
+
+### GPG token encryption 
+#### Retrieving a public key
+```shell
+gpg --list-keys
+# locate the ID of the key you want to use
+gpg --export <key-id> | base64 -w 10000
+```
+#### Decrypting a gpg encrypted token
+Retrieve the value you wish to decode (`keys_base64` for seal tokens, `root_token` for the root token)
+```shell
+echo "<encrypted-value>" | base64 --decode | gpg -dq
+```
+
+### Vault server health check
+
+You can query a vault server and see its current status with this command:
+```shell
+curl -s http://<vault-server>:8200/v1/sys/health | jq
+curl -s https://<vault-server-with-tls>:8200/v1/sys/health | jq
+```
+Sample response:
+```json
+{
+  "initialized": true,
+  "sealed": false,
+  "standby": false,
+  "performance_standby": false,
+  "replication_performance_mode": "disabled",
+  "replication_dr_mode": "disabled",
+  "server_time_utc": 1628066942,
+  "version": "1.7.3",
+  "cluster_name": "vault-cluster-079b6632",
+  "cluster_id": "52794b3e-6087-8cba-c04d-d28eb7f9a446"
+}
+```
+This is very useful for investigation and uptime/monitoring of a server.
+## Production
+```shell
 sudo make prod
 ```
 or if you want to use docker
-```
+```shell
 # Resets data and starts production configuration
 make docker-prod
 ```
 
 ### TLS Configuration
-Production configuration has TLS enabled. You will need to add the `vault.crt` and `vault.key` in `src/vault/configs/tls_cert` folder. If you need to generate a self signed certificate there are instructions later in this section that will guide you through.
+Production configuration has TLS enabled. You will need to add the `vault.crt` and `vault.key` in `src/vault/configs/tls_cert` folder.
+You can generate a valid certificate using [certbot](https://certbot.eff.org/) for free. You will need to create a DNS entry as part of the process.
 
-If you wish to disable it, remove these lines in the [production configuration](src/vault/configs/prod.hcl):
+The alternative option is to generate a self signed certificate and there are instructions later in this section that will guide you through. 
+
+If you wish to disable TLS, remove these lines in the [production configuration](src/vault/configs/prod.hcl):
 
 ```
     tls_min_version = "tls12"
