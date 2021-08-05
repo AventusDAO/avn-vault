@@ -51,7 +51,7 @@ make demo
 ## Initialization Scripts
 All initialization scripts take a single optional parameter as input, an .env file that specifies some environment variables. The scripts expect the environment variables to already be defined in the environment or provide a .env file that defines them.
 ### [init-vault.sh](src/vault/init-vault.sh)
-This script initializes a new instance of vault. When running vault into dev mode, you don't have to run this as the vault instance gets automatically initialized. On all other instances, this needs to be run only one.
+This script initializes a new instance of vault. When running vault in dev mode, you don't have to run this as the vault instance gets automatically initialized. On all other instances this needs to be run only once.
 
 Official documentation:
 - https://www.vaultproject.io/docs/commands/operator/init
