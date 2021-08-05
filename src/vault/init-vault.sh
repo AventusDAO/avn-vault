@@ -22,6 +22,9 @@ else
   echo "No GPG key found. No encryption will be applied to root and unseal keys."
 fi
 
+config_output=$(readlink -f "$config_output")
+mkdir -p ${config_output}
+
 # TODO consider having more than one secret_shares
 echo "* Sending initialising request to vault server"
 echo $init_gpg_encryption_params

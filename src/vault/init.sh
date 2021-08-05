@@ -12,6 +12,8 @@ function cleanup {
 trap cleanup EXIT
 
 set -e
+config_output=$(readlink -f "$config_output")
+
 # vault setup
 echo "* Registering avn-vault plugin"
 SHA256=$(sha256sum ${avn_vault_path} | cut -d ' ' -f1)

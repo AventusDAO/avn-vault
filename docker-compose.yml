@@ -34,7 +34,7 @@ services:
       - ./src/app:/vault/app
     depends_on:
       - vault-dev
-    command: "sh init.sh"
+    command: "./init.sh"
     networks:
       - vault
 

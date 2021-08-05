@@ -15,7 +15,9 @@ trap cleanup EXIT
 set -e
 
 # Initialise Vault
-sh ./init-vault.sh "$@"
+./init-vault.sh "$@"
+
+config_output=$(readlink -f "$config_output")
 
 if [[ -z "${gpg_key+x}" ]]; then
     echo "* Setting root & unseal tokens from init output"
@@ -27,7 +29,7 @@ else
 fi
 
 export UNSEAL_KEY
-sh ./init-unseal.sh "$@"
+./init-unseal.sh "$@"
 
 export vault_root_token=$VAULT_TOKEN
-sh ./init.sh "$@"
+./init.sh "$@"
