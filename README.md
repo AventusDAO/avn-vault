@@ -101,7 +101,7 @@ If `gpg_key` is provided then it will stop after init-vault step and the user ne
 #### Retrieving a public key
 ```shell
 gpg --list-keys
-# locate the ID of the key you want to use
+# locate the ID of the key you want to use in the above list, and export it with the command below
 gpg --export <key-id> | base64 -w 10000
 ```
 #### Decrypting a gpg encrypted token
@@ -145,7 +145,9 @@ make docker-prod
 
 ### TLS Configuration
 Production configuration has TLS enabled. You will need to add the `vault.crt` and `vault.key` in `src/vault/configs/tls_cert` folder.
-You can generate a valid certificate using [certbot](https://certbot.eff.org/) for free. You will need to create a DNS entry as part of the process.
+You can generate a valid certificate using [certbot](https://certbot.eff.org/) for free. You will need to create a DNS entry as part of the process, as part of a challenge to verify ownership of the domain, with values that the certbot will provide.
+To create the DNS entry, you will need to have access to the DNS host service. Currently aventus.io is being hosted by AWS Route 53, in the Aventus account.
+
 
 The alternative option is to generate a self signed certificate and there are instructions later in this section that will guide you through. 
 
