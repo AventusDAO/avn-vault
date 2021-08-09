@@ -34,7 +34,7 @@ stop-prod:	stop-docker
 
 
 dev:	stop-docker	start-dev
-	@cd src/vault && ./init.sh vault_dev.env
+	@cd src/vault && ./init.sh ../../vault_dev.env
 
 
 docker:	stop-docker	start-docker
