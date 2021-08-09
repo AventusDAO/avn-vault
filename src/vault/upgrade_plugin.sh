@@ -7,7 +7,6 @@ fi
 
 function cleanup {
     unset vault_root_token
-    echo -e "\e[31mError upgrading vault\e[0m"
 }
 
 trap cleanup EXIT
@@ -16,7 +15,7 @@ set -e
 echo "* Registering upgraded avn-vault plugin"
 SHA256=$(sha256sum ${upgraded_avn_vault_path} | cut -d ' ' -f1)
 
-plugin_upgrade_data=$(jq -n --arg s $SHA256 p $upgraded_avn_vault_plugin_file_name '{"command": "$p", "sha256": $s}')
+plugin_upgrade_data=$(jq -n --arg s $SHA256 --arg p $upgraded_avn_vault_plugin_file_name '{"command": $p, "sha256": $s}')
 curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
