@@ -89,7 +89,7 @@ This script needs to be run on all installations, only once after the vault is i
 
 ### [init-prod.sh](src/vault/init-prod.sh)
 
-A script to create a production level vault setup. It will attempt to run the above scripts in this order: 
+A script to create a production level vault setup. It will attempt to run the above scripts in this order:
 - init-vault.sh
 - init-unseal.sh
 - init.sh
@@ -97,7 +97,7 @@ A script to create a production level vault setup. It will attempt to run the ab
 The script will set the unseal and root token variables where needed before calling the scripts.
 If `gpg_key` is provided then it will stop after init-vault step and the user needs to decrypt the information and call the rest of the scripts manually.
 
-### GPG token encryption 
+### GPG token encryption
 #### Retrieving a public key
 ```shell
 gpg --list-keys
@@ -149,7 +149,7 @@ You can generate a valid certificate using [certbot](https://certbot.eff.org/) f
 To create the DNS entry, you will need to have access to the DNS host service. Currently aventus.io is being hosted by AWS Route 53, in the Aventus account.
 
 
-The alternative option is to generate a self signed certificate and there are instructions later in this section that will guide you through. 
+The alternative option is to generate a self signed certificate and there are instructions later in this section that will guide you through.
 
 If you wish to disable TLS, remove these lines in the [production configuration](src/vault/configs/prod.hcl):
 
@@ -205,3 +205,12 @@ If you want to access the vault server from your browser or send request from yo
 ```
 127.0.0.1       localhost internal.avn-vault.aventus.io
 ```
+### Upgrading avn-vault plugin
+
+To upgrade avn-vault plugin without stoping vault do the following:
+ - Build a new version of the avn-plugin binary
+ - Update `plugin_upgrade.env` so the path and file names link to the new binary you have built
+ - From the root of the codebase run
+ ```
+ make upgrade-plugin
+ ```
