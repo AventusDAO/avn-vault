@@ -18,8 +18,12 @@ if [ "$vault_sealed" = false ] ; then
     exit
 fi
 
+if [ "$auto_unseal_migrate" = true ] ; then
+    echo "Adding auto-unseal migration flag in the unseal request"
+fi
+
 echo "* Unsealing vault..."
-vault_config=$(curl ${curl_args} --request POST --data '{"key": '${UNSEAL_KEY}'}' ${vault_api_url}/sys/unseal)
+vault_config=$(curl ${curl_args} --request POST --data '{"key": '${UNSEAL_KEY}', "migrate": '${auto_unseal_migrate:-false}'}' ${vault_api_url}/sys/unseal)
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
     echo -e "\e[33m------------\e[0m"
