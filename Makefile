@@ -34,7 +34,7 @@ stop-prod:	stop-docker
 
 
 dev:	stop-docker	start-dev
-	@cd src/vault && ./init.sh vault_dev.env
+	@cd src/vault && ./init.sh ../../vault_dev.env
 
 
 docker:	stop-docker	start-docker
@@ -44,6 +44,9 @@ docker-prod:	stop-docker	start-prod-docker
 prod:	start-prod
 	@sleep 3 && cd src/vault && ./init-prod.sh vault_prod_emulation.env
 
-
 demo:
 	@cd src/app && node demo.js
+
+upgrade-plugin:
+	@cd src/vault && ./upgrade_plugin.sh ../../plugin_upgrade.env
+
