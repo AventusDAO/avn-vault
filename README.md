@@ -207,7 +207,7 @@ If you want to access the vault server from your browser or send request from yo
 ```
 ### Upgrading avn-vault plugin
 
-To upgrade avn-vault plugin without stoping vault do the following:
+To upgrade avn-vault plugin without stopping vault do the following:
  - Build a new version of the avn-plugin binary and make sure the new binary is copied in the designated "plugins" folder alongside the old plugin
  - Update `plugin_upgrade.env` so the path and file names link to the new binary you have built
  - From the root of the codebase run
