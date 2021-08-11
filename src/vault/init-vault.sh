@@ -15,11 +15,11 @@ if [ "$initialized_vault" = true ] ; then
 fi
 
 if [ "$enable_auto_unseal" = true ] ; then
-    echo "Initialing with auto-unseal enabled"
+    echo "Initialising with auto-unseal enabled"
     shares_prefix="recovery"
     gpg_prefix="recovery_"
 else
-    echo "Initialing with Shamir seal"
+    echo "Initialising with Shamir seal"
     shares_prefix="secret"
     gpg_prefix=""
 fi
