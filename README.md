@@ -81,6 +81,8 @@ Official documentation:
 
 Upon startup, vault is sealed. The `init-unseal.sh` script will unseal the vault using the value from the `UNSEAL_KEY` environment variable. The script will check if the vault instance is sealed, before attempting to unseal.
 
+When using the production config, we use the auto-unseal mechanism in combination with AWS KMS. If you need to migrate from a Shamir seal (default sealing mechanism of Vault), set the `enable_auto_unseal` variable to `true` in the script environment.
+
 ### [init.sh](src/vault/init.sh)
 
 This script will initialize the vault instance with the roles, policies and authorities needed and will also register the avn-vault plugin. It requires the `vault_root_token` variable to be set with the root token crated during the vault initialization.
