@@ -41,8 +41,8 @@ echo "* Sending initialising request to vault server"
 echo $init_gpg_encryption_params
 curl ${curl_args} --request POST --data '{
    '${init_gpg_encryption_params}'
-   "'${gpg_prefix}'_shares":1,
-   "'${gpg_prefix}'_threshold":1
+   "'${shares_prefix}'_shares":1,
+   "'${shares_prefix}'_threshold":1
 }' ${vault_api_url}/sys/init > ${config_output}/init.json
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
