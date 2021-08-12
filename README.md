@@ -70,9 +70,24 @@ Sample response:
   ],
   "root_token": "..."
 }
-
 ```
 
+If `enable_auto_unseal` is set to `true` the script will try to initialize an instance that is configured to use auto-unseal. The same principles for GPG encryption applies, but the request and response must have the `recovery_` prefix.
+
+Sample response with auto-unseal:
+```json
+{
+  "keys": [],
+  "keys_base64": [],
+  "recovery_keys": [
+    "..."
+  ],
+  "recovery_keys_base64": [
+    "..."
+  ],
+  "root_token": "..."
+}
+```
 ### [init-unseal.sh](src/vault/init-unseal.sh)
 
 The unseal script unseals a running instance of vault.
