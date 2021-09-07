@@ -34,11 +34,11 @@ else
 fi
 
 export UNSEAL_KEY
-echo "*** UNSEAL_KEY before invoking next step" $UNSEAL_KEY
+echo "*** UNSEAL_KEY before invoking next step" ${UNSEAL_KEY:0:4}...${UNSEAL_KEY:60:64}
 echo "* Invoking init-unseal" "$@"
 ./init-unseal.sh "$@"
 
 export vault_root_token=$VAULT_TOKEN
-echo "*** vault_root_token before invoking next step" $vault_root_token
+echo "*** vault_root_token before invoking next step" ${vault_root_token:0:5}...
 echo "* Invoking init" "$@"
 ./init.sh "$@"
