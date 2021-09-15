@@ -26,8 +26,6 @@ if [[ -z "${gpg_key+x}" ]]; then
     echo "* Setting root & unseal tokens from init output"
     VAULT_TOKEN=$(cat ${config_output}/init.json | jq .root_token | tr -d '"')
     UNSEAL_KEY=$(cat ${config_output}/init.json | jq .keys | jq .[0])
-    echo "*** Set VAULT_TOKEN" $VAULT_TOKEN
-    echo "*** Set UNSEAL_KEY" $UNSEAL_KEY
 else
     echo "* Encrypted input detected (GPG). Stoping. Decrypt keys from ${config_output}/init.json and set UNSEAL_KEY(s) and VAULT_TOKEN and trigger init-unseal.sh and init.sh scripts manually."
     exit
