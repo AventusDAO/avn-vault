@@ -7,6 +7,7 @@ fi
 
 function cleanup {
     unset vault_root_token
+    unset jsonData
 }
 
 trap cleanup EXIT
@@ -80,56 +81,67 @@ app_secret_id=$(curl ${curl_args}\
     -d '{}' \
     $vault_api_url/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
 
+if [[ -n "${authority_username}" ]] || [[ -n "${relayer_username}" ]]
+then
+    echo "[init]  * Enabling vault userpass auth method"
+    curl ${curl_args}\
+        -H "X-Vault-Request: true" \
+        -H "X-Vault-Token: $vault_root_token" \
+        -H "Content-type: application/json" \
+        -d '{"type": "userpass"}' \
+        $vault_api_url/sys/auth/userpass
+else
+    echo -e "[init]  \e[33m* No authority or relayer found. Skipping enabling vault userpass auth method\e[0m"
+fi
 
-echo "[init]  * Enabling vault userpass auth method"
-curl ${curl_args}\
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -d '{"type": "userpass"}' \
-    $vault_api_url/sys/auth/userpass
 
-
-echo "[init]  * Injecting user identity macro into authority policy path"
-userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
-cat > ./policies/authority.hcl << EOF
+if [[ -n "${authority_username}" ]]
+then
+    echo "[init]  * Injecting user identity macro into authority policy path"
+    userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
+    cat > ./policies/authority.hcl << EOF
 path "avn-vault/authority/{{identity.entity.aliases.${userpass_accessor}.name}}/sign" {
-  capabilities = ["create", "update"]
+capabilities = ["create", "update"]
 }
 EOF
 
+    echo "[init]  * Adding authority policy"
+    authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
+    curl ${curl_args}\
+        -H "X-Vault-Request: true" \
+        -H "X-Vault-Token: $vault_root_token" \
+        -H "Content-type: application/json" \
+        -X POST \
+        -d "$authority_policy" \
+        $vault_api_url/sys/policy/authority
 
-echo "[init]  * Adding authority policy"
-authority_policy=$(jq -Rs '{ "policy": . }' ./policies/authority.hcl)
-curl ${curl_args}\
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -X POST \
-    -d "$authority_policy" \
-    $vault_api_url/sys/policy/authority
-
-echo "[init]  * Creating new vault user: '$authority_username'"
-authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
-curl ${curl_args}\
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -X POST \
-    -d "$authority_user_data" \
-    $vault_api_url/auth/userpass/users/$authority_username
+    echo "[init]  * Creating new vault user: '$authority_username'"
+    authority_user_data=$(jq -n --arg t "userpass" --arg u $authority_username --arg p $authority_password --arg a "authority" '{"type": $t, "username": $u, "password": $p, "policies": $a}')
+    curl ${curl_args}\
+        -H "X-Vault-Request: true" \
+        -H "X-Vault-Token: $vault_root_token" \
+        -H "Content-type: application/json" \
+        -X POST \
+        -d "$authority_user_data" \
+        $vault_api_url/auth/userpass/users/$authority_username
 
 
-echo "[init]  * Creating new avn-vault account for '$authority_username' from mnemonic"
-authority_ecdsa_data=$(jq -n --arg n $authority_username --arg m "$authority_mnemonic" '{"name": $n, "mnemonic": $m}')
-curl ${curl_args}\
-    -H "X-Vault-Request: true" \
-    -H "X-Vault-Token: $vault_root_token" \
-    -H "Content-type: application/json" \
-    -X POST \
-    -d "$authority_ecdsa_data" \
-    $vault_api_url/avn-vault/authority/$authority_username > /dev/null
+    authority_ecdsa_data=$(jq -n --arg n $authority_username --arg m "$authority_mnemonic" '{"name": $n, "mnemonic": $m}')
+    echo "[init]  * Creating new avn-vault account for '$authority_username' from mnemonic"
+    curl ${curl_args}\
+        -H "X-Vault-Request: true" \
+        -H "X-Vault-Token: $vault_root_token" \
+        -H "Content-type: application/json" \
+        -X POST \
+        -d "$authority_ecdsa_data" \
+        $vault_api_url/avn-vault/authority/$authority_username > /dev/null
+else
+    echo -e "[init]  \e[33m* No authority account found, skipping creation...\e[0m"
+fi
 
+
+if [[ -n "${relayer_username}" ]]
+then
 
 echo "[init]  * Injecting user identity macro into relayer policy path"
 userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
@@ -170,19 +182,38 @@ curl ${curl_args}\
     -X POST \
     -d "$relayer_sr25519_data" \
     $vault_api_url/avn-vault/relayer/$relayer_username > /dev/null
+else
+    echo -e "[init]  \e[33m* No relayer account found, skipping creation...\e[0m"
+fi
 
 # config output
 echo "[init]  * writing json and yaml configs"
-jq -n --arg u $vault_api_url/ --arg r $app_role_id --arg s $app_secret_id --arg au $authority_username --arg ap $authority_password --arg ru $relayer_username --arg rp $relayer_password '{"vault_api_url": $u, "app_role_id": $r, "app_secret_id": $s, "authority_username": $au, "authority_password": $ap, "relayer_username": $ru, "relayer_password": $rp}' > ${config_output}/config.json
+jq -n --arg u $vault_api_url/ --arg r $app_role_id --arg s $app_secret_id '{"vault_api_url": $u, "app_role_id": $r, "app_secret_id": $s}' > ${config_output}/config.json
+
 cat > ${config_output}/config.yaml << EOF
 vault_api_url: $vault_api_url/
 app_role_id: $app_role_id
 app_secret_id: $app_secret_id
-authority_username: $authority_username
-authority_password: $authority_password
-relayer_username: $relayer_username
-relayer_password: $relayer_password
 EOF
+
+# If defined add the authority username and password to config files
+if [[ -n "${authority_username}" ]]
+then
+    echo "authority_username: $authority_username" >> ${config_output}/config.yaml
+    echo "authority_password: $authority_password" >> ${config_output}/config.yaml
+
+    jsonData=$(cat ${config_output}/config.json)
+    jq --arg au $authority_username --arg ap $authority_password '. += { "authority_username": $au, "authority_password": $ap }' <<<$jsonData > ${config_output}/config.json
+fi
+
+# If defined add the relayer username and password to config files
+if [[ -n "${relayer_username}" ]]
+then
+    echo "relayer_username: $relayer_username" >> ${config_output}/config.yaml
+    echo "relayer_password: $relayer_password" >> ${config_output}/config.yaml
+    jsonData=$(cat ${config_output}/config.json)
+    jq --arg ru $relayer_username --arg rp $relayer_password '. += { "relayer_username": $ru, "relayer_password": $rp }' <<<$jsonData > ${config_output}/config.json
+fi
 
 if [ "$print_sensitive_data_to_output" = true ] ; then
     echo -e "[init] \e[33m------------\e[0m"

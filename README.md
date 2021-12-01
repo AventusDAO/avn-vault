@@ -104,6 +104,8 @@ This script will initialize the vault instance with the roles, policies and auth
 
 This script needs to be run on all installations, only once after the vault is initialized and unsealed.
 
+*Note*: If the relayer and authority users are not defined in the environment, the script will skip their creation and will not enable userpass authentication on the server, allowing the application role to access the user keys without further authentication.
+
 ### [init-prod.sh](src/vault/init-prod.sh)
 
 A script to create a production level vault setup. It will attempt to run the above scripts in this order:
