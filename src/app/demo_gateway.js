@@ -19,8 +19,6 @@ async function main() {
   console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
   const vault = new Vault(config.vault_api_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
-
-
   console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET'.cyan)
   try {
     await vault.authoritySign(message)
