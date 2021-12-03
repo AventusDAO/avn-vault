@@ -124,8 +124,6 @@ EOF
         -X POST \
         -d "$authority_user_data" \
         $vault_api_url/auth/userpass/users/$authority_username
-
-
     authority_ecdsa_data=$(jq -n --arg n $authority_username --arg m "$authority_mnemonic" '{"name": $n, "mnemonic": $m}')
     echo "[init]  * Creating new avn-vault account for '$authority_username' from mnemonic"
     curl ${curl_args}\
