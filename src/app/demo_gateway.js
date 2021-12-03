@@ -64,7 +64,7 @@ async function main() {
 }
 
 function ecdsaVerify(_data) {
-  if (accounts.recover(_data.message, _data.signature) == _data.address)
+  if (accounts.recover(_data.message, _data.signature) === _data.address)
     return 'Verification Passed'
   else
     return 'Verification Failed'
