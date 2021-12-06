@@ -94,7 +94,6 @@ else
     echo -e "[init]  \e[33m* No authority or relayer found. Skipping enabling vault userpass auth method\e[0m"
 fi
 
-
 if [ "$create_authority" = true ]
 then
     # Check if all authority variables are defined. If not stop.

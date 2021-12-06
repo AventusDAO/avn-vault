@@ -130,6 +130,17 @@ module.exports = function(_baseURL, _role_id, _secret_id) {
       return res.publicKey
   }
 
+  this.setNewUser = async function(_username, _seed) {
+    const token = await appLogin(this.baseURL, ROLE_ID, SECRET_ID)
+    const userUrl = this.baseURL + 'avn-vault/user/set/' + _username
+    const res = await get(userUrl, token)
+    if (res === '') {
+      data = {name: _username, seed: _seed}
+      return (await post(userUrl , data, token)).publicKey
+    } else
+      return res.publicKey
+  }
+
   this.authoritySign = async function(_message) {
     if (!AUTHORITY.set) {
       throw 'Vault - call setAuthority to assign an authority'

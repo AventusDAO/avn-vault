@@ -6,9 +6,9 @@ const crypto = require('@polkadot/util-crypto')
 const {Keyring} = require('@polkadot/keyring');
 const { u8aToHex } = require('@polkadot/util');
 const colors = require('colors')
-const fs = require('fs')
 
 const user = {username : 'test_user'}
+const new_user_with_seed = {username : 'test_user2', seed: '0x4079baf2bb5d89d8182e55ec2949469cbf8ca19486b54a3b603b728185c22b2b'}
 const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
 async function main() {
@@ -21,7 +21,7 @@ async function main() {
   console.log(newUserPublicKey)
 
   console.log('\nUSER SIGN USING USERNAME'.cyan, user.username.brightMagenta)
-  data = await vault.userSign(message, user.username)
+  let data = await vault.userSign(message, user.username)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
@@ -40,6 +40,33 @@ async function main() {
       console.log("User account setup check failed".red)
   } else {
     console.log("User account setup check passed".green)
+  }
+
+  //Setting new user from seed
+  console.log('\nSET NEW AVN USER - DERIVES KEYPAIR FROM SEED'.cyan, new_user_with_seed.username.brightMagenta)
+  const newUserFromSeedPublicKey = await vault.setNewUser(new_user_with_seed.username, new_user_with_seed.seed);
+  console.log(newUserFromSeedPublicKey)
+
+  console.log('\nUSER SIGN USING USERNAME'.cyan, new_user_with_seed.username.brightMagenta)
+  data = await vault.userSign(message, new_user_with_seed.username)
+  console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
+
+  console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
+  console.log((await sr25519Verify(data)).green)
+
+  console.log('\nGET USER SEED'.cyan, new_user_with_seed.username.brightMagenta)
+  const user2Seed = await vault.getUserSeed(new_user_with_seed.username);
+  console.log(user2Seed)
+
+  const substrateUserFromSeed = await substrateAccount(user2Seed);
+  console.log('\nCHECKING USER ACCOUNT SETUP'.cyan, new_user_with_seed.username.brightMagenta, user2Seed)
+  console.log(`Substrate public key from seed: ${u8aToHex(substrateUserFromSeed.publicKey)}`)
+  console.log(`Vault generated public key: ${newUserFromSeedPublicKey}`)
+
+  if (u8aToHex(substrateUserFromSeed.publicKey) !== newUserFromSeedPublicKey) {
+      console.log("User account setup (from seed) check failed".red)
+  } else {
+    console.log("User account setup (from seed) check passed".green)
   }
 
   console.log()

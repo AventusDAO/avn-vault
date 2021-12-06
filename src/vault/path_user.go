@@ -33,6 +33,20 @@ func userPaths(b *PluginBackend) []*framework.Path {
 			},
 		},
 		{
+			Pattern: QualifiedPath("user/set/" + framework.GenericNameRegex("name")),
+			HelpSynopsis: "Sets a new user account",
+			HelpDescription: "Generates the sr25519 key pair for the named user from the passed seed, returning the public key",
+			Fields: map[string]*framework.FieldSchema{
+				"name": {Type: framework.TypeString},
+				"seed": {Type: framework.TypeString},
+			},
+			ExistenceCheck: pathExistenceCheck,
+			Callbacks: map[logical.Operation]framework.OperationFunc{
+				logical.CreateOperation: b.pathUserSet,
+				logical.ReadOperation: b.pathUserRead,
+			},
+		},
+		{
 			Pattern: QualifiedPath("user/" + framework.GenericNameRegex("name") + "/sign"),
 			HelpSynopsis: "Sign a message",
 			HelpDescription: "Signs the passed message with the private key of the user, returning the message, public key, and signature",
@@ -115,6 +129,52 @@ func (b *PluginBackend) pathUserCreate(ctx context.Context, req *logical.Request
 			"publicKey": pubHex,
 		},
 	}, nil
+}
+
+func (b *PluginBackend) pathUserSet(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+	name := data.Get("name").(string)
+	seed := data.Get("seed").(string)
+
+	seedBytes, err := hex.DecodeString(strings.TrimPrefix(seed, "0x"))
+	if err != nil {
+		return nil, err
+	}
+
+	var s [32]byte
+	copy(s[:], seedBytes[:])
+
+	miniSecretKey, err := schnorrkel.NewMiniSecretKeyFromRaw(s)
+	if err != nil {
+		return nil, err
+	}
+
+	priv := miniSecretKey.ExpandEd25519()
+
+	pub, err := priv.Public()
+	if err != nil {
+		return nil, err
+	}
+
+	pubEncoded := pub.Encode()
+	pubHex := "0x"+hex.EncodeToString(pubEncoded[:])
+
+	userJSON := &UserJSON{
+		PublicKey: pubHex,
+		PrivateKey: priv.Encode(),
+		Seed: seed,
+	}
+
+	err = b.updateUser(ctx, req, name, userJSON)
+	if err != nil {
+		return nil, err
+	}
+
+	return &logical.Response{
+		Data: map[string]interface{}{
+			"publicKey": pubHex,
+		},
+	}, nil
+
 }
 
 func (b *PluginBackend) pathUserRead(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
