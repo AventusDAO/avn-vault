@@ -97,6 +97,13 @@ fi
 
 if [ "$create_authority" = true ]
 then
+    # Check if all authority variables are defined. If not stop.
+    if [[ -z "${authority_username+x}" ]] || [[ -z "${authority_password+x}" ]] || [[ -z "${authority_mnemonic+x}" ]]
+    then
+        echo -e "[init]  \e[31m* About to create authority but missing one of [authority_username, authority_password, authority_mnemonic]. Stopping initialisation.\e[0m"
+        exit -1
+    fi
+
     echo "[init]  * Injecting user identity macro into authority policy path"
     userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
     cat > ./policies/authority.hcl << EOF
@@ -140,6 +147,12 @@ fi
 
 if [ "$create_relayer" = true ]
 then
+    # Check if all relayer variables are defined. If not stop.
+    if [[ -z "${relayer_username+x}" ]] || [[ -z "${relayer_password+x}" ]] || [[ -z "${relayer_seed+x}" ]]
+    then
+        echo -e "[init]  \e[31m* About to create authority but missing one of [relayer_username, relayer_password, relayer_seed]. Stopping initialisation.\e[0m"
+        exit -1
+    fi
 
 echo "[init]  * Injecting user identity macro into relayer policy path"
 userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
