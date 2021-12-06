@@ -81,7 +81,7 @@ app_secret_id=$(curl ${curl_args}\
     -d '{}' \
     $vault_api_url/auth/approle/role/avn-vault-app/secret-id | jq -r '.data.secret_id')
 
-if [[ -n "${authority_username}" ]] || [[ -n "${relayer_username}" ]]
+if [ "$create_authority" = true ] || [ "$create_relayer" = true ]
 then
     echo "[init]  * Enabling vault userpass auth method"
     curl ${curl_args}\
@@ -94,9 +94,15 @@ else
     echo -e "[init]  \e[33m* No authority or relayer found. Skipping enabling vault userpass auth method\e[0m"
 fi
 
-
-if [[ -n "${authority_username}" ]]
+if [ "$create_authority" = true ]
 then
+    # Check if all authority variables are defined. If not stop.
+    if [[ -z "${authority_username+x}" ]] || [[ -z "${authority_password+x}" ]] || [[ -z "${authority_mnemonic+x}" ]]
+    then
+        echo -e "[init]  \e[31m* About to create authority but missing one of [authority_username, authority_password, authority_mnemonic]. Stopping initialisation.\e[0m"
+        exit -1
+    fi
+
     echo "[init]  * Injecting user identity macro into authority policy path"
     userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
     cat > ./policies/authority.hcl << EOF
@@ -138,8 +144,14 @@ else
 fi
 
 
-if [[ -n "${relayer_username}" ]]
+if [ "$create_relayer" = true ]
 then
+    # Check if all relayer variables are defined. If not stop.
+    if [[ -z "${relayer_username+x}" ]] || [[ -z "${relayer_password+x}" ]] || [[ -z "${relayer_seed+x}" ]]
+    then
+        echo -e "[init]  \e[31m* About to create authority but missing one of [relayer_username, relayer_password, relayer_seed]. Stopping initialisation.\e[0m"
+        exit -1
+    fi
 
 echo "[init]  * Injecting user identity macro into relayer policy path"
 userpass_accessor="$(curl ${curl_args} -H "X-Vault-Token: $vault_root_token" $vault_api_url/sys/auth | jq -r '.["userpass/"].accessor')"
@@ -195,7 +207,7 @@ app_secret_id: $app_secret_id
 EOF
 
 # If defined add the authority username and password to config files
-if [[ -n "${authority_username}" ]]
+if [ "$create_authority" = true ]
 then
     echo "authority_username: $authority_username" >> ${config_output}/config.yaml
     echo "authority_password: $authority_password" >> ${config_output}/config.yaml
@@ -205,7 +217,7 @@ then
 fi
 
 # If defined add the relayer username and password to config files
-if [[ -n "${relayer_username}" ]]
+if [ "$create_relayer" = true ]
 then
     echo "relayer_username: $relayer_username" >> ${config_output}/config.yaml
     echo "relayer_password: $relayer_password" >> ${config_output}/config.yaml
