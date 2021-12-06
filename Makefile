@@ -47,6 +47,9 @@ prod:	start-prod
 demo:
 	@cd src/app && node demo.js
 
+demo_gateway:
+	@cd src/app && node demo_gateway.js
+
 upgrade-plugin:
 	@cd src/vault && ./upgrade_plugin.sh ../../plugin_upgrade.env
 

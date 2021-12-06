@@ -16,19 +16,12 @@ async function main() {
   const vault = new Vault(config.vault_api_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
 
-  console.log('\nATTEMPT TO SIGN PRIOR TO ANY USER BEING SET'.cyan)
-  try {
-    data = await vault.userSign(message, new_user_with_seed.username)
-  } catch (error) {
-    console.log(error.red)
-  }
-
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   const newUserPublicKey = await vault.createNewUser(user.username);
   console.log(newUserPublicKey)
 
   console.log('\nUSER SIGN USING USERNAME'.cyan, user.username.brightMagenta)
-  data = await vault.userSign(message, user.username)
+  let data = await vault.userSign(message, user.username)
   console.log('"%s" %s %s', data.message, data.publicKey, data.signature)
 
   console.log('\nVERIFY THE SR25519 SIGNATURE WITH POLKADOT UTILS'.cyan)
