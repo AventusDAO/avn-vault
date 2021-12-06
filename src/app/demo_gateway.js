@@ -8,10 +8,6 @@ const { u8aToHex } = require('@polkadot/util');
 const colors = require('colors')
 const fs = require('fs')
 
-const authority = {username : config.authority_username, password: config.authority_password}
-const new_authority = {username : 'new_authority', password: '6789', mnemonic: 'session canyon member asset episode genius song distance frog palace auction debris'}
-const relayer = {username : config.relayer_username, password: config.relayer_password}
-const new_relayer = {username : 'new_relayer', password: '5555', seed: '0xa2b0200f9666b743402289ca4f7e79c9a4a52ce129365578521b0b75396bd242'}
 const user = {username : 'test_user'}
 const message = '0xdec1a84d3e93f35556f863b71f74a3e025f2861cb5d3fb6edeb7ccdd3d39bb2b'
 
@@ -19,19 +15,6 @@ async function main() {
   console.log('\nCREATE A NEW AVN VAULT APP INSTANCE PASSING ROLE ID AND SECRET'.cyan, config.app_role_id.brightMagenta, config.app_secret_id.brightMagenta)
   const vault = new Vault(config.vault_api_url, config.app_role_id, config.app_secret_id)
   console.log(vault.baseURL)
-  console.log('\nATTEMPT TO SIGN PRIOR TO ANY AUTHORITY BEING SET'.cyan)
-  try {
-    await vault.authoritySign(message)
-  } catch (error) {
-    console.log(error.red)
-  }
-
-  console.log('\nATTEMPT TO SIGN PRIOR TO ANY RELAYER BEING SET'.cyan)
-  try {
-    await vault.relayerSign(message)
-  } catch (error) {
-    console.log(error.red)
-  }
 
   console.log('\nREGISTER NEW AVN USER - GENERATES INTERNAL KEYPAIR'.cyan, user.username.brightMagenta)
   const newUserPublicKey = await vault.createNewUser(user.username);
