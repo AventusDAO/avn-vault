@@ -20,18 +20,40 @@ jq
 sudo apt update
 sudo apt install jq
 ```
-
-## Local development
-```
-sudo make dev
-```
-
-## Docker
 ### Install Docker engine or Docker Desktop
  - https://docs.docker.com/engine/install/
  - https://docs.docker.com/engine/install/linux-postinstall/
 
-### Multi stage builds
+## Execution Environment Options
+### Local development
+To start an instance of Vault in local dev mode, you can run:
+```
+sudo make dev
+```
+
+This sets up an instance that is already initialized and so you don't have to run any scripts.
+Vault runs entirely in memory and starts unsealed with a simple unseal key.
+It runs in dev mode with a root token whose id is `root`.
+
+
+You can stop this service by running
+```
+make stop
+```
+
+### Docker
+To start Vault running in docker as specified by the default file `docker-compose.yml` run
+```
+make docker
+```
+
+This builds and initializes the Vault instance. It runs in the same dev mode as the local version, also with a root
+token whose is id `root`.
+
+### Docker Prod
+This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing. 
+
+## Multi stage builds
  - https://docs.docker.com/develop/develop-images/multistage-build/
 
 To build & initialize the image run:
