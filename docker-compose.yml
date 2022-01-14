@@ -27,8 +27,6 @@ services:
   vault-dev-init:
     build: ./src
     tty: true
-    env_file:
-      - vault_dev.env
     restart: "no"
     volumes:
       - ./src/app:/vault/app
