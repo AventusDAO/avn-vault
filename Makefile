@@ -20,7 +20,7 @@ stop:
 	@if pgrep vault; then sudo pkill -9 vault; fi
 
 dev:	stop-docker	start-dev
-	@cd src/vault && ./init.sh ../../vault.env.filefortests
+	@cd src/vault && ./init.sh ../../vault.env
 
 # --- Prod Mode ---
 build-prod:
@@ -33,7 +33,7 @@ stop-prod:	stop-docker
 	@rm -rf src/vault/files
 
 prod:	start-prod
-	@sleep 3 && cd src/vault && ./init-prod.sh vault.env.filefortests
+	@sleep 3 && cd src/vault && ./init-prod.sh vault.env
 
 # --- Docker Prod Mode ---
 start-prod-docker:

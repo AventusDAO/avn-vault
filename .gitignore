@@ -11,3 +11,4 @@ src/vault/policies/relayer.hcl
 src/vault/plugins/avn-vault
 
 src/vault/files
+vault.env
