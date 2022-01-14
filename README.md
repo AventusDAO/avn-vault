@@ -51,7 +51,32 @@ This builds and initializes the Vault instance. It runs in the same dev mode as 
 token whose is id `root`.
 
 ### Docker Prod
-This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing. 
+This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing.
+
+### What environment to pick?
+For development, you probably want to go with Docker Prod, since you can develop and test locally in an environment that mirrors what we want to do in production.
+
+It is better to use a target like
+```
+make docker-prod
+```
+because this will stop the docker services before restarting them.
+If you use instead
+```
+make start-prod-docker
+```
+if you run it twice, the second time will see the instance started by the first and use it instead. Any changes in the code
+in between will be ignored, since you'll still be running the first image.
+
+In order to check the logs of an execution in this environment, type
+```
+docker-compose logs
+```
+If you only care for the initialization logic, you can restrict the logs to
+```
+docker-compose logs vault-dev-init
+```
+
 
 ## Multi stage builds
  - https://docs.docker.com/develop/develop-images/multistage-build/
