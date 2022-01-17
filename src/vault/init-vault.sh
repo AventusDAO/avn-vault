@@ -1,7 +1,7 @@
 #!/bin/bash
 
 function cleanup {
-    rm ${config_output}/curl_payload
+    rm ${config_output}/curl_payload || true
 }
 
 trap cleanup EXIT
@@ -16,7 +16,7 @@ set -e
 # Check if vault is initialized
 initialized_vault=$(curl -s ${vault_api_url}/sys/health | jq .initialized)
 if [ "$initialized_vault" = true ] ; then
-    echo -e "[init-vault] \e[33mVault is already initialzed. Skip step.\e[0m"
+    echo -e "[init-vault] \e[33mVault is already initialized. Skip step.\e[0m"
     exit
 fi
 
