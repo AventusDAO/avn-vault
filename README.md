@@ -54,19 +54,15 @@ token whose is id `root`.
 This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing.
 
 ### What environment to pick?
-For development, you probably want to go with Docker Prod, since you can develop and test locally in an environment that mirrors what we want to do in production.
+For development, you probably want to go with Docker Prod, since you can develop and test locally in an environment that mirrors what we want to do in production. You will need to have a valid TLS certificate for this.
 
 It is better to use a target like
 ```
 make docker-prod
 ```
 because this will stop the docker services before restarting them.
-If you use instead
-```
-make start-prod-docker
-```
-if you run it twice, the second time will see the instance started by the first and use it instead. Any changes in the code
-in between will be ignored, since you'll still be running the first image.
+Running `make start-prod-docker` instead could be misleading, if you are still doing development.
+Any changes to the code would only be visible after you stop and restart the services. If you use `make start-prod-docker` to test after each code change, you'll run into a situation where the service is never stopped: `make` will detect the service is already running and reuse that container, without the latest changes.
 
 In order to check the logs of an execution in this environment, type
 ```
@@ -77,6 +73,8 @@ If you only care for the initialization logic, you can restrict the logs to
 docker-compose logs vault-dev-init
 ```
 
+### TLS Certificate configuration
+TBD
 
 ## Multi stage builds
  - https://docs.docker.com/develop/develop-images/multistage-build/
