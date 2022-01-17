@@ -44,7 +44,6 @@ echo "[init-vault] Creating folder" ${config_output}
 mkdir -p ${config_output}
 echo "Output folder created"
 
-# TODO consider having more than one secret_shares
 echo "[init-vault] * Sending initialising request to vault server"
 
 echo '{
