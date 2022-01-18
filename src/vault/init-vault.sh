@@ -1,7 +1,7 @@
 #!/bin/bash
 
 function cleanup {
-    rm ${config_output}/curl_payload
+    rm -fr ${config_output}/curl_payload
 }
 
 trap cleanup EXIT
@@ -16,7 +16,7 @@ set -e
 # Check if vault is initialized
 initialized_vault=$(curl -s ${vault_api_url}/sys/health | jq .initialized)
 if [ "$initialized_vault" = true ] ; then
-    echo -e "[init-vault] \e[33mVault is already initialzed. Skip step.\e[0m"
+    echo -e "[init-vault] \e[33mVault is already initialized. Skip step.\e[0m"
     exit
 fi
 
@@ -33,6 +33,10 @@ fi
 # If GPG key is provided then encrypt keys root and unseal keys
 if [ "$use_gpg_keys" = true ]; then
   echo "[init-vault] Found GPG key. Encrypting root and unseal keys with it"
+# Build shares_gpg_keys from gpg_keys array
+  printf -v shares_gpg_keys '%s,' "${gpg_keys[@]}"
+  result=$(echo ${shares_gpg_keys} | sed 's/,*$//g')
+
   init_gpg_encryption_params='"'${gpg_prefix}'pgp_keys":['${shares_gpg_keys}'],"root_token_pgp_key":'${root_gpg_key}','
 else
   echo "[init-vault] No GPG key found. No encryption will be applied to root and unseal keys."
@@ -44,7 +48,6 @@ echo "[init-vault] Creating folder" ${config_output}
 mkdir -p ${config_output}
 echo "Output folder created"
 
-# TODO consider having more than one secret_shares
 echo "[init-vault] * Sending initialising request to vault server"
 
 echo '{
