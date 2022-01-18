@@ -63,3 +63,15 @@ if [ "$print_sensitive_data_to_output" = true ] ; then
     cat ${config_output}/init.json | jq
     echo -e "[init-vault] \e[33m------------\e[0m"
 fi
+
+echo Waiting for 10 seconds...
+sleep 10
+
+status=$(curl -s ${vault_api_url}/sys/health)
+echo ${status}
+
+vault_initialized=$(echo ${status} | jq .initialized)
+echo Initialized Status at the End of Initting Vault: ${vault_initialized}
+
+vault_unsealed=$(echo ${status} | jq .sealed)
+echo Unsealed Status at the End of Initting Vault: ${vault_unsealed}
