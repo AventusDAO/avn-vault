@@ -48,10 +48,10 @@ make docker
 ```
 
 This builds and initializes the Vault instance. It runs in the same dev mode as the local version, also with a root
-token whose is id `root`.
+token whose id is `root`.
 
 ### Docker Prod
-This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing. 
+This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing.
 
 ## Multi stage builds
  - https://docs.docker.com/develop/develop-images/multistage-build/

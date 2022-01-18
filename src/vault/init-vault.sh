@@ -1,7 +1,7 @@
 #!/bin/bash
 
 function cleanup {
-    rm ${config_output}/curl_payload || true
+    rm -fr ${config_output}/curl_payload
 }
 
 trap cleanup EXIT
@@ -33,6 +33,10 @@ fi
 # If GPG key is provided then encrypt keys root and unseal keys
 if [ "$use_gpg_keys" = true ]; then
   echo "[init-vault] Found GPG key. Encrypting root and unseal keys with it"
+# Build shares_gpg_keys from gpg_keys array
+  printf -v shares_gpg_keys '%s,' "${gpg_keys[@]}"
+  result=$(echo ${shares_gpg_keys} | sed 's/,*$//g')
+
   init_gpg_encryption_params='"'${gpg_prefix}'pgp_keys":['${shares_gpg_keys}'],"root_token_pgp_key":'${root_gpg_key}','
 else
   echo "[init-vault] No GPG key found. No encryption will be applied to root and unseal keys."

@@ -18,7 +18,7 @@ services:
 
   vault-dev-init:
     volumes:
-      - ./vault.env:/vault/envfile
+      - ./vault_prod_emulation.env:/vault/envfile
       - ./src/vault/init-prod.sh:/vault/init-prod.sh
       - ./src/vault/init-unseal.sh:/vault/init-unseal.sh
       - ./src/vault/init-vault.sh:/vault/init-vault.sh
