@@ -19,6 +19,7 @@ services:
     ports:
       - 8200:8200
     volumes:
+      - ./vault_dev.env:/vault/envfile
       - vault-data-storage:/vault/data/
       - ./src/vault/configs/docker.hcl/:/vault/configs/docker.hcl:ro
     networks:
@@ -27,14 +28,12 @@ services:
   vault-dev-init:
     build: ./src
     tty: true
-    env_file:
-      - vault_dev.env
     restart: "no"
     volumes:
       - ./src/app:/vault/app
     depends_on:
       - vault-dev
-    command: "./init.sh"
+    command: "./init.sh /vault/envfile"
     networks:
       - vault
 

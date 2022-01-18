@@ -31,3 +31,5 @@ if [ "$print_sensitive_data_to_output" = true ] ; then
     echo -e "[init-unseal] \e[33m------------\e[0m"
 fi
 
+vault_sealed=$(curl -s ${vault_api_url}/sys/health | jq .sealed)
+echo Sealed Status at the End of Vault Unsealing: ${vault_sealed}
