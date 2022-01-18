@@ -34,10 +34,11 @@ fi
 if [ "$use_gpg_keys" = true ]; then
   echo "[init-vault] Found GPG key. Encrypting root and unseal keys with it"
 # Build shares_gpg_keys from gpg_keys array
-  printf -v shares_gpg_keys '%s,' "${gpg_keys[@]}"
-  result=$(echo ${shares_gpg_keys} | sed 's/,*$//g')
+  printf -v intermediate_shares_gpg_keys '%s,' "${gpg_keys[@]}"
+# Removes trailing comma that would make JSON invalid
+  shares_gpg_keys=$(echo ${intermediate_shares_gpg_keys} | sed 's/,*$//g')
 
-  init_gpg_encryption_params='"'${gpg_prefix}'pgp_keys":['${shares_gpg_keys}'],"root_token_pgp_key":'${root_gpg_key}','
+  init_gpg_encryption_params='"'${gpg_prefix}'pgp_keys":['${shares_gpg_keys}'],"root_token_pgp_key":"'${root_gpg_key}'",'
 else
   echo "[init-vault] No GPG key found. No encryption will be applied to root and unseal keys."
 fi
@@ -47,8 +48,6 @@ config_output=$(readlink -f "$config_output")
 echo "[init-vault] Creating folder" ${config_output}
 mkdir -p ${config_output}
 echo "Output folder created"
-
-echo "[init-vault] * Sending initialising request to vault server"
 
 echo '{
    '${init_gpg_encryption_params}'
