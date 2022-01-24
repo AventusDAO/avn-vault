@@ -15,7 +15,6 @@ trap cleanup EXIT
 set -e
 config_output=$(readlink -f "$config_output")
 
-echo Setting up Vault. Root token: ${vault_root_token}
 
 # vault setup
 echo "[init]  * Registering avn-vault plugin"
