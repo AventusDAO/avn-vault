@@ -20,18 +20,63 @@ jq
 sudo apt update
 sudo apt install jq
 ```
-
-## Local development
-```
-sudo make dev
-```
-
-## Docker
 ### Install Docker engine or Docker Desktop
  - https://docs.docker.com/engine/install/
  - https://docs.docker.com/engine/install/linux-postinstall/
 
-### Multi stage builds
+## Execution Environment Options
+### Local development
+To start an instance of Vault in local dev mode, you can run:
+```
+sudo make dev
+```
+
+This sets up an instance that is already initialized and so you don't have to run any scripts.
+Vault runs entirely in memory and starts unsealed with a simple unseal key.
+It runs in dev mode with a root token whose id is `root`.
+
+
+You can stop this service by running
+```
+make stop
+```
+
+### Docker
+To start Vault running in docker as specified by the default file `docker-compose.yml` run
+```
+make docker
+```
+
+This builds and initializes the Vault instance. It runs in the same dev mode as the local version, also with a root
+token whose id is `root`.
+
+### Docker Prod
+This also runs a Vault instance in a Docker container, but it applies further configuration to emulate a prod environment. This does _not run_ in dev mode, and requires unsealing.
+
+### What environment to pick?
+For development, you probably want to go with Docker Prod, since you can develop and test locally in an environment that mirrors what we want to do in production. You will need to have a valid TLS certificate for this.
+
+It is better to use a target like
+```
+make docker-prod
+```
+because this will stop the docker services before restarting them.
+Running `make start-prod-docker` instead could be misleading, if you are still doing development.
+Any changes to the code would only be visible after you stop and restart the services. If you use `make start-prod-docker` to test after each code change, you'll run into a situation where the service is never stopped: `make` will detect the service is already running and reuse that container, without the latest changes.
+
+In order to check the logs of an execution in this environment, type
+```
+docker-compose logs
+```
+If you only care for the initialization logic, you can restrict the logs to
+```
+docker-compose logs vault-dev-init
+```
+
+### TLS Certificate configuration
+TBD
+
+## Multi stage builds
  - https://docs.docker.com/develop/develop-images/multistage-build/
 
 To build & initialize the image run:

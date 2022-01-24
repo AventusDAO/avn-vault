@@ -15,10 +15,14 @@ trap cleanup EXIT
 set -e
 config_output=$(readlink -f "$config_output")
 
+
 # vault setup
 echo "[init]  * Registering avn-vault plugin"
 SHA256=$(sha256sum ${avn_vault_path} | cut -d ' ' -f1)
 plugin_registration_data=$(jq -n --arg s $SHA256 '{"command": "avn-vault", "sha256": $s}')
+
+echo Invoking CURL to register plugin
+
 curl ${curl_args}\
     -H "X-Vault-Request: true" \
     -H "X-Vault-Token: $vault_root_token" \
@@ -232,3 +236,5 @@ if [ "$print_sensitive_data_to_output" = true ] ; then
 fi
 
 echo -e "[init] \e[31mYOU SHOULD REVOKE ROOT POWERS AFTER SETUP!\e[0m"
+
+echo End of Setting up Vault
