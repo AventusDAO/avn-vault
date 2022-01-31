@@ -37,9 +37,36 @@ services:
     networks:
       - vault
 
+  grafana:
+    image: grafana/grafana
+    networks:
+      - vault
+    ports:
+      - 3000:3000
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - "./grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources:rw"
+      - "./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:rw"
+      - "./grafana/dashboards:/avn-vault/dashboards:rw"
+
+    restart: always
+    depends_on:
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus
+    networks:
+      - vault
+    ports:
+      - 9090:9090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    restart: always
+
 networks:
   vault:
     driver: bridge
 
 volumes:
   vault-data-storage:
+  grafana-data:

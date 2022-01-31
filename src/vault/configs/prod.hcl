@@ -12,6 +12,11 @@ storage "file" {
   path = "/vault/data"
 }
 
+telemetry {
+  disable_hostname = true
+  prometheus_retention_time = "12h"
+}
+
 default_lease_ttl = "15m"
 max_lease_ttl = "1h"
 
