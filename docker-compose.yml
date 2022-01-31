@@ -46,10 +46,9 @@ services:
       - 3000:3000
     volumes:
       - grafana-data:/var/lib/grafana
-      # - ./grafana/grafana.yml:/etc/grafana/grafana.yml
-      - "./grafana/provisioning/dashboards/:/etc/grafana/provisioning/datasources:rw"
-      # - "./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:rw"
-      - "./grafana/dashboards:/avn/dashboards:rw"
+      - "./grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources:rw"
+      - "./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:rw"
+      - "./grafana/dashboards:/avn-vault/dashboards:rw"
 
     restart: always
     depends_on:
