@@ -30,6 +30,7 @@ services:
     tty: true
     restart: "no"
     volumes:
+      - ./vault_dev.env:/vault/envfile
       - ./src/app:/vault/app
     depends_on:
       - vault-dev
