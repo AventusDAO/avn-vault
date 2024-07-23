@@ -1,19 +1,37 @@
-# ./src/vault/Dockerfile
-FROM avn-vault:latest
+# Use an appropriate base image
+FROM ubuntu:20.04
 
-# Add capabilities
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libcap2-bin && \
-    setcap cap_ipc_lock=+ep /usr/local/bin/vault
+# Install necessary dependencies
+RUN apt-get update && apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    software-properties-common \
+    gnupg2 \
+    lsb-release
 
-# Copy the configuration file
-COPY configs/docker.hcl /vault/configs/docker.hcl
+# Add Docker’s official GPG key
+RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
 
-# Set environment variables
-ENV VAULT_ADDR=http://0.0.0.0:8200
+# Set up the stable Docker repository
+RUN add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
 
-# Command to run vault in dev mode
-CMD ["vault", "server", "-dev", "-dev-root-token-id=root", "-config=/vault/configs/docker.hcl", "-dev-listen-address=0.0.0.0:8200", "-log-level=trace"]
+# Install Docker CLI
+RUN apt-get update && apt-get install -y docker-ce-cli
 
-# Expose the Vault port
-EXPOSE 8200
+# Install Docker Compose
+RUN curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose \
+    && chmod +x /usr/local/bin/docker-compose
+
+# Verify installation
+RUN docker-compose --version
+
+# Set working directory
+WORKDIR /app
+
+# Copy Docker Compose project files into the container
+COPY . .
+
+# Default command to run Docker Compose up
+CMD ["docker-compose", "up"]
