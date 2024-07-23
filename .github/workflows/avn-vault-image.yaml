@@ -11,17 +11,16 @@ on:
 
 jobs:
   build-scanner:
-    name: avn-vault docker
-    uses: ./.github/workflows/docker-build.yaml #Aventus-Network-Services/Infra-scripts/.github/workflows/docker-build.yaml@v5.1.0
+    uses: Aventus-Network-Services/Infra-scripts/.github/workflows/docker-build.yaml@v5.1.0
     with:
       runner: avn-runner
       config_creds: false
       aws_region: eu-west-1
       aws_account_id: 931945598683
       ecr_repository_name: avn-vault
-      #default_branch: master
-      #create_pr_dtag: ${{ startsWith(github.ref, 'refs/pull/') }}
-      #create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
-      #create_commit_hash_dtag: false
+      default_branch: master
+      create_pr_dtag: ${{ startsWith(github.ref, 'refs/pull/') }}
+      create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
+      create_commit_hash_dtag: false
       #create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
     secrets: inherit
