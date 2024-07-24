@@ -12,9 +12,6 @@ FROM vault:1.7.3
 # Copy the build artefacts from the first stage
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
 
-RUN mkdir -p /vault/configs
-RUN touch /vault/configs/docker.hcl
-
 RUN echo 'plugin_directory = "/vault/plugins"\n\
 ui = true\n\
 \n\
