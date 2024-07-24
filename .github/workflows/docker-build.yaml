@@ -39,7 +39,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: ./src/vault
+        working-directory: ./avn-vault/src/vault
 
     steps:
       - uses: actions/checkout@v3
