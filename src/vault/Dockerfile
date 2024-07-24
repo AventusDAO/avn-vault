@@ -13,6 +13,7 @@ FROM vault:1.7.3
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
 
 RUN mkdir /vault/configs
+RUN touch /vault/configs/docker.hcl
 
 COPY ./configs/docker.hcl /vault/configs/docker.hcl
 
