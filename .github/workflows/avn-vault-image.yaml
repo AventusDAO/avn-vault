@@ -8,14 +8,13 @@ on:
   pull_request:
     branches: [ master ]
 
-defaults:
-  run:
-    working-directory: avn-vault/src/vault
-
 
 jobs:
   build-scanner:
     uses: ./.github/workflows/docker-build.yaml #Aventus-Network-Services/Infra-scripts/.github/workflows/docker-build.yaml@v5.1.0
+    defaults:
+      run:
+        working-directory: avn-vault/src/vault
     with:
       runner: avn-runner
       config_creds: false
