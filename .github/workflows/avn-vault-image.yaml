@@ -23,5 +23,5 @@ jobs:
       #create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
       #create_commit_hash_dtag: false
       #create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
-      dockerfile: src/app/Dockerfile
+      dockerfile: src/vault/Dockerfile
     secrets: inherit
