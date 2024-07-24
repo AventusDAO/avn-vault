@@ -25,8 +25,6 @@ RUN mkdir -p /vault/plugins /vault/configs /vault/data
 # Copy the built plugin from the first stage
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
 
-COPY configs/docker.hcl /vault/configs/docker.hcl
-
 # Write the Vault configuration to a file
 RUN echo 'plugin_directory = "/vault/plugins"\n\
 ui = true\n\
