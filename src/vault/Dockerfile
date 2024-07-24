@@ -41,7 +41,5 @@ EXPOSE 8200
 # Set Vault configuration file environment variable
 ENV VAULT_CONFIG_PATH=/vault/configs/docker.hcl
 
-COPY configs/docker.hcl /vault/configs/docker.hcl
-
 # Set the entrypoint to run Vault with the specified configuration
 ENTRYPOINT ["vault", "server", "-config=/vault/configs/docker.hcl"]
