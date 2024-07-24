@@ -69,7 +69,7 @@ jobs:
 
       - name: Create docker tag for ${GITHUB_REF#refs/*/}
         if: github.ref != 'refs/heads/main'
-        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}::${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
+        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}:${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
 
       - name: Create tag for merge
         if: github.ref == 'refs/heads/main'
