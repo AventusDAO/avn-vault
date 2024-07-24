@@ -24,7 +24,7 @@ telemetry {\n\
   prometheus_retention_time = "12h"\n\
 }' > /vault/configs/docker.hcl
 
-COPY ./configs/docker.hcl /vault/configs/docker.hcl
+#COPY ./configs/docker.hcl /vault/configs/docker.hcl
 
 RUN chown -R vault.vault /vault && chmod -R 777 /vault/plugins
 
