@@ -1,9 +1,6 @@
 # First stage: build the avn-vault plugin
 FROM golang:1.16.6-alpine3.14 as avn_vault_builder
 
-# Install necessary packages
-RUN apk add --no-cache git
-
 # Set the working directory
 WORKDIR /vault-src/
 
