@@ -70,7 +70,7 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@v4
-        working-directory: ./avn-vault/src/vault
+        working-directory: ./src/vault
         with:
           context: .
           file: ${{ inputs.dockerfile }}
