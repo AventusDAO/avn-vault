@@ -12,7 +12,7 @@ FROM vault:1.7.3
 # Copy the build artefacts from the first stage
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
 
-COPY configs/docker.hcl /vault/configs/docker.hcl
+COPY ./configs/docker.hcl /vault/configs/docker.hcl
 
 RUN chown -R vault.vault /vault && chmod -R 777 /vault/plugins
 
