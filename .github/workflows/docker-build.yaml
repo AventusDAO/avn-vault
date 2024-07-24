@@ -43,6 +43,20 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Get the latest release
+        id: get_latest_release
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const latestRelease = await github.repos.getLatestRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+            return latestRelease.data.tag_name;
+
       - name: Configure AWS credentials
         if: ${{ inputs.config_creds }}
         uses: aws-actions/configure-aws-credentials@v1
