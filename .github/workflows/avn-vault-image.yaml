@@ -7,6 +7,8 @@ on:
       - '**'
   pull_request:
     branches: [ master ]
+  run:
+    working-directory: avn-vault/src/vault
 
 
 jobs:
