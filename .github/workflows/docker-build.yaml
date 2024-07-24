@@ -37,6 +37,9 @@ jobs:
     runs-on: ${{ inputs.runner }}
     name: Build docker
 
+    env:
+      WORKING_DIR: ./src
+
     steps:
       - uses: actions/checkout@v3
 
@@ -70,7 +73,8 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@v4
-        working-directory: ./src/vault
+        run:
+          cd $WORKING_DIR
         with:
           context: .
           file: ${{ inputs.dockerfile }}
