@@ -7,6 +7,8 @@ WORKDIR /vault-src/
 # Copy the source code into the container
 COPY . .
 
+COPY configs/docker.hcl /vault/configs/docker.hcl
+
 # Build the plugin with detailed error messages
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o plugins/avn-vault || { echo 'Build failed'; exit 1; }
 
@@ -18,6 +20,7 @@ RUN mkdir -p /vault/plugins /vault/configs /vault/data
 
 # Copy the built plugin from the first stage
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
+COPY --from=avn_vault_builder /vault/configs/docker.hcl /vault/configs/docker.hcl
 
 # Write the Vault configuration to a file
 RUN echo 'plugin_directory = "/vault/plugins"\n\
@@ -38,7 +41,7 @@ EXPOSE 8200
 # Set Vault configuration file environment variable
 ENV VAULT_CONFIG_PATH=/vault/configs/docker.hcl
 
-COPY docker.hcl /vault/configs/docker.hcl
+COPY configs/docker.hcl /vault/configs/docker.hcl
 
 # Set the entrypoint to run Vault with the specified configuration
 ENTRYPOINT ["vault", "server", "-config=/vault/configs/docker.hcl"]
