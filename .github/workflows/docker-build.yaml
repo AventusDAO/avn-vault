@@ -54,6 +54,10 @@ jobs:
             });
             core.setOutput('release_version', latestRelease.data.tag_name);
 
+      - name: Set the release version as an environment variable
+        run: echo "RELEASE_VERSION=${{ steps.get_latest_release.outputs.release_version }}" >> $GITHUB_ENV
+
+
       - name: Configure AWS credentials
         if: ${{ inputs.config_creds }}
         uses: aws-actions/configure-aws-credentials@v1
@@ -80,7 +84,7 @@ jobs:
 
       - name: Create tag for Release Version
         if: github.ref != 'refs/heads/main'
-        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}:{{ steps.get_latest_release.outputs.release_version }}" >> $GITHUB_ENV
+        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}:${{ env.RELEASE_VERSION }}" >> $GITHUB_ENV
 
       - name: Create tag for merge
         if: github.ref == 'refs/heads/main'
