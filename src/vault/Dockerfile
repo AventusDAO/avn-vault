@@ -10,9 +10,6 @@ WORKDIR /vault-src/
 # Copy the source code into the container
 COPY . .
 
-# Download Go module dependencies
-RUN go mod tidy
-
 # Build the plugin with detailed error messages
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o plugins/avn-vault || { echo 'Build failed'; exit 1; }
 
