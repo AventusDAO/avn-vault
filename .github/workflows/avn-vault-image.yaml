@@ -18,7 +18,6 @@ jobs:
       aws_region: eu-west-1
       aws_account_id: 931945598683
       ecr_repository_name: avn-vault
-      short_image_name: vault
       create_pr_dtag: ${{ startsWith(github.ref, 'refs/pull/') }}
       create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
       create_commit_hash_dtag: false
