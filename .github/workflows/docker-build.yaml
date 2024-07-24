@@ -65,8 +65,8 @@ jobs:
 
       - name: Create tag for PR
         if: github.ref != 'refs/heads/main'
-        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}" >> $GITHUB_ENV
-        #run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/pr-${{ github.event.number }}" >> $GITHUB_ENV
+        #run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}" >> $GITHUB_ENV
+        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}:pr-${{ github.event.number }}" >> $GITHUB_ENV
 
       - name: Create tag for merge
         if: github.ref == 'refs/heads/main'
