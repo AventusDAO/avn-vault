@@ -67,6 +67,10 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/pr-${{ github.event.number }}" >> $GITHUB_ENV
 
+      - name: Create latest tag for PR
+        if: github.ref != 'refs/heads/main'
+        run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/latest" >> $GITHUB_ENV
+
       - name: Create tag for merge
         if: github.ref == 'refs/heads/main'
         run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/${GITHUB_SHA::7},${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/${{ inputs.short_image_name }}:latest" >> $GITHUB_ENV
