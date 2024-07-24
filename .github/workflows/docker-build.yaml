@@ -71,9 +71,6 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: echo "DOCKER_TAG=${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/${{ inputs.short_image_name }}:${GITHUB_SHA::7},${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repository_prefix }}/${{ inputs.short_image_name }}:latest" >> $GITHUB_ENV
 
-      - name: Change
-        run:
-          cd $WORKING_DIR
 
       - name: Build and push
         uses: docker/build-push-action@v4
