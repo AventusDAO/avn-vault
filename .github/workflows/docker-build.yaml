@@ -38,7 +38,7 @@ jobs:
     name: Build docker
 
     env:
-      WORKING_DIR: ./src
+      WORKING_DIR: ./src/vault
 
     steps:
       - uses: actions/checkout@v3
