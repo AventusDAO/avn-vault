@@ -12,6 +12,8 @@ FROM vault:1.7.3
 # Copy the build artefacts from the first stage
 COPY --from=avn_vault_builder /vault-src/plugins/avn-vault /vault/plugins/avn-vault
 
+RUN mkdir /vault/configs
+
 RUN echo 'plugin_directory = "/vault/plugins"\n\
 ui = true\n\
 \n\
