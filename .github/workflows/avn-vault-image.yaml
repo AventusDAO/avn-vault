@@ -16,7 +16,6 @@ jobs:
       config_creds: false
       aws_region: eu-west-1
       aws_account_id: 931945598683
-      #ecr_repository_prefix: avn-vault
       ecr_repository_name: avn-vault
       create_pr_dtag: ${{ startsWith(github.ref, 'refs/pull/') }}
       create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
@@ -24,4 +23,5 @@ jobs:
       create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
       dockerfile: ./src/vault/Dockerfile
       git_context: ./src/vault
+      working_directory: ./src/vault
     secrets: inherit
