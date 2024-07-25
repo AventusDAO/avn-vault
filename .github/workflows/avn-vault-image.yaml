@@ -22,5 +22,5 @@ jobs:
       create_commit_hash_dtag: false
       create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
       working_directory: src/vault
-      git_context: ./scr/vault
+      git_context: /scr/vault
     secrets: inherit
