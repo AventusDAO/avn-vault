@@ -23,4 +23,5 @@ jobs:
       create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
       dockerfile: ./src/vault/Dockerfile
       working_directory: ./src/vault
+      git_context: ./src/vault
     secrets: inherit
