@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-scanner:
-    uses:  Aventus-Network-Services/Infra-scripts/.github/workflows/docker-build.yaml@v5.1.0
+    uses:  Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.1.0
     with:
       runner: avn-runner
       config_creds: false
