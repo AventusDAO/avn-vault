@@ -1,4 +1,4 @@
-avname: Build avn-vault
+name: Build avn-vault
 
 on:
   push:
