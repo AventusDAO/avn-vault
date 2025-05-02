@@ -1,4 +1,4 @@
-name: Build avn-vault
+avname: Build avn-vault
 
 on:
   push:
@@ -10,9 +10,8 @@ on:
 
 jobs:
   build-scanner:
-    uses:  Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.1.0
+    uses:  Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.10.0
     with:
-      runner: avn-runner
       config_creds: false
       aws_region: eu-west-1
       aws_account_id: 931945598683
