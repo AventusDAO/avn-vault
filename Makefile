@@ -37,7 +37,7 @@ prod:	start-prod
 
 # --- Docker Prod Mode ---
 start-prod-docker:
-	docker-compose -f docker-compose.yml -f docker-compose-prod-emulation.yml up --build -d
+	docker compose -f docker-compose.yml -f docker-compose-prod-emulation.yml up --build -d
 
 docker-prod:	stop-docker	start-prod-docker
 
