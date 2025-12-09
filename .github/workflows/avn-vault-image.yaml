@@ -2,22 +2,23 @@ name: Build avn-vault
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
     tags:
       - '**'
-  pull_request:
-    branches: [ master ]
+  pull_request_target:
+    branches: [ main ]
 
 jobs:
   build-scanner:
-    uses:  Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.10.0
+    uses: Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.17.0
     with:
+      ecr_registry_type: public
       config_creds: false
-      aws_region: eu-west-1
+      aws_region: us-east-1
       aws_account_id: 931945598683
-      ecr_repository_name: avn-vault
+      ecr_repository_name: hashicorp-vault/plugin
       create_pr_dtag: ${{ startsWith(github.ref, 'refs/pull/') }}
-      create_latest_dtag: ${{ github.ref == 'refs/heads/master' }}
+      create_latest_dtag: ${{ github.ref == 'refs/heads/main' }}
       create_commit_hash_dtag: false
       create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
       git_context: src/vault
