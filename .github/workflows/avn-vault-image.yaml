@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-scanner:
-    uses: Aventus-Network-Services/shared-workflows/.github/workflows/docker-build.yaml@v5.17.0
+    uses: AventusDAO/shared-workflows/.github/workflows/docker-build.yaml@v5.17.0
     with:
       ecr_registry_type: public
       config_creds: false
