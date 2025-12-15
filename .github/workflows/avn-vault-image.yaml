@@ -12,7 +12,6 @@ jobs:
   build-scanner:
     uses: AventusDAO/shared-workflows/.github/workflows/docker-build.yaml@v5.17.0
     with:
-      runner: arc-ubuntu-2404-x64
       ecr_registry_type: public
       config_creds: false
       aws_region: us-east-1
