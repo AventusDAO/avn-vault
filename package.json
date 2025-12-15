@@ -11,12 +11,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Aventus-Network-Services/avn-vault.git"
+    "url": "git+https://github.com/AventusDAO/avn-vault.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Aventus-Network-Services/avn-vault/issues"
+    "url": "https://github.com/AventusDAO/avn-vault/issues"
   },
-  "homepage": "https://github.com/Aventus-Network-Services/avn-vault#readme"
+  "homepage": "https://github.com/AventusDAO/avn-vault#readme"
 }
