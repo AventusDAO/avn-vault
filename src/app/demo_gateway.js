@@ -1,7 +1,7 @@
 const Vault = require('./AvnVaultApp')
 const config = require('./config.json')
-const Accounts = require('web3-eth-accounts')
-const accounts = new Accounts('ws://localhost:8546')
+// web3 v4 exports functions (e.g. recover) rather than a constructor.
+const accounts = require('web3-eth-accounts')
 const crypto = require('@polkadot/util-crypto')
 const {Keyring} = require('@polkadot/keyring');
 const { u8aToHex } = require('@polkadot/util');
