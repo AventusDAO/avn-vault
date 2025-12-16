@@ -3,18 +3,18 @@
   "version": "1.0.0",
   "description": "custom Hashicorp Vault secrets plugin to handle sr25519 and ecdsa key storage and signing",
   "dependencies": {
-    "@polkadot/util-crypto": "^6.10.1",
     "@polkadot/keyring": "^6.10.1",
-    "axios": "^0.21.1",
+    "@polkadot/util-crypto": "^6.10.1",
+    "axios": "^1.13.2",
     "colors": "^1.4.0",
-    "web3-eth-accounts": "^1.3.6"
+    "web3-eth-accounts": "^4.3.1"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AventusDAO/avn-vault.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0",
   "bugs": {
     "url": "https://github.com/AventusDAO/avn-vault/issues"
   },

@@ -1,5 +1,5 @@
-const Accounts = require('web3-eth-accounts')
-const accounts = new Accounts('ws://localhost:8546')
+// web3 v4 exports functions (e.g. recover) rather than a constructor.
+const accounts = require('web3-eth-accounts')
 
 function main() {
   const message = process.argv[2]

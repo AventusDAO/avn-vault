@@ -5,7 +5,7 @@
 DIR=$(dirname "$0")
 
 (cd "$DIR/.." &&
-  docker-compose build &&
-  docker-compose up --remove-orphans -d "$@" &&
+  docker compose build &&
+  docker compose up --remove-orphans -d "$@" &&
   sleep 5 &&
-  docker-compose ps)
+  docker compose ps)
