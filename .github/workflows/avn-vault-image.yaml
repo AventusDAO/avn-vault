@@ -6,11 +6,12 @@ on:
     tags:
       - '**'
   pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     branches: [ main ]
 
 jobs:
   build-scanner:
-    uses: AventusDAO/shared-workflows/.github/workflows/docker-build.yaml@v5.17.0
+    uses: AventusDAO/shared-workflows/.github/workflows/docker-build.yaml@v5.20.0
     with:
       ecr_registry_type: public
       config_creds: false
@@ -22,4 +23,6 @@ jobs:
       create_commit_hash_dtag: false
       create_git_ref_dtag: ${{ startsWith(github.ref, 'refs/tags/') }}
       git_context: src/vault
+      checkout_repository: ${{github.event.pull_request.head.repo.full_name}}
+      checkout_ref: ${{github.event.pull_request.head.ref}}
     secrets: inherit
