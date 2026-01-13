@@ -10,7 +10,7 @@ on:
     branches: [ main ]
 
 jobs:
-  build-scanner:
+  build-avn-vault:
     uses: AventusDAO/shared-workflows/.github/workflows/docker-build.yaml@v5.20.0
     with:
       ecr_registry_type: public
